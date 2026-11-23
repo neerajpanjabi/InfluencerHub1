@@ -207,6 +207,14 @@ enum OrderStatus {
 enum PaymentPurpose {
   ORDER
   CONTACT
+  REGISTRATION
+}
+
+enum RegistrationFeeStatus {
+  NOT_REQUIRED
+  PENDING
+  PAID
+  WAIVED
 }
 
 enum PaymentStatus {
@@ -242,6 +250,7 @@ enum LedgerAccount {
   CASH_CLEARING
   PLATFORM_COMMISSION_REVENUE
   PLATFORM_CONTACT_FEE_REVENUE
+  PLATFORM_REGISTRATION_FEE_REVENUE
   INFLUENCER_PAYABLE
   VAT_PAYABLE
   PROCESSING_FEE_EXPENSE
@@ -357,23 +366,24 @@ enum ReportStatus {
 // ───────────────────────────── IDENTITY ─────────────────────────────
 
 model User {
-  id               String     @id @default(uuid()) @db.Uuid
-  email            String     @unique // always stored lower-cased
-  emailVerifiedAt  DateTime?  @db.Timestamptz(6)
-  phone            String?
-  phoneVerifiedAt  DateTime?  @db.Timestamptz(6)
-  passwordHash     String?
-  type             UserType
-  status           UserStatus @default(ACTIVE)
-  locale           Locale     @default(en)
-  twoFactorSecret  String? // AES-256-GCM encrypted TOTP secret
-  twoFactorEnabled Boolean    @default(false)
-  failedLoginCount Int        @default(0)
-  lockedUntil      DateTime?  @db.Timestamptz(6)
-  lastLoginAt      DateTime?  @db.Timestamptz(6)
-  createdAt        DateTime   @default(now()) @db.Timestamptz(6)
-  updatedAt        DateTime   @updatedAt @db.Timestamptz(6)
-  deletedAt        DateTime?  @db.Timestamptz(6)
+  id                    String                @id @default(uuid()) @db.Uuid
+  email                 String                @unique // always stored lower-cased
+  emailVerifiedAt       DateTime?             @db.Timestamptz(6)
+  phone                 String?
+  phoneVerifiedAt       DateTime?             @db.Timestamptz(6)
+  passwordHash          String?
+  type                  UserType
+  status                UserStatus            @default(ACTIVE)
+  locale                Locale                @default(en)
+  twoFactorSecret       String? // AES-256-GCM encrypted TOTP secret
+  twoFactorEnabled      Boolean               @default(false)
+  registrationFeeStatus RegistrationFeeStatus @default(NOT_REQUIRED)
+  failedLoginCount      Int                   @default(0)
+  lockedUntil           DateTime?             @db.Timestamptz(6)
+  lastLoginAt           DateTime?             @db.Timestamptz(6)
+  createdAt             DateTime              @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime              @updatedAt @db.Timestamptz(6)
+  deletedAt             DateTime?             @db.Timestamptz(6)
 
   roles                    UserRole[]
   sessions                 Session[]
@@ -396,6 +406,7 @@ model User {
   blocksMade               UserBlock[]               @relation("Blocker")
   blocksReceived           UserBlock[]               @relation("Blocked")
   reportsMade              ContentReport[]           @relation("Reporter")
+  registrationFees         RegistrationFee[]
 
   @@index([type, status])
   @@map("users")
@@ -1189,6 +1200,27 @@ model ContactPurchase {
   @@map("contact_purchases")
 }
 
+/// One-time registration fee charged to new business / creator accounts (amount set in admin settings).
+model RegistrationFee {
+  id             String        @id @default(uuid()) @db.Uuid
+  userId         String        @db.Uuid
+  userType       UserType
+  amount         Decimal       @db.Decimal(14, 2)
+  vatAmount      Decimal       @db.Decimal(14, 2)
+  totalAmount    Decimal       @db.Decimal(14, 2)
+  currency       String        @default("AED")
+  status         PaymentStatus @default(CREATED)
+  idempotencyKey String        @unique
+  paidAt         DateTime?     @db.Timestamptz(6)
+  createdAt      DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime      @updatedAt @db.Timestamptz(6)
+  user           User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  payments       Payment[]
+
+  @@index([userId, status])
+  @@map("registration_fees")
+}
+
 model Cart {
   id         String          @id @default(uuid()) @db.Uuid
   businessId String          @db.Uuid
@@ -1308,6 +1340,7 @@ model Payment {
   purpose           PaymentPurpose
   orderId           String?          @db.Uuid
   contactPurchaseId String?          @db.Uuid
+  registrationFeeId String?          @db.Uuid
   provider          String // sandbox | stripe | checkout_com | telr | network_international
   providerPaymentId String?
   providerSessionId String?
@@ -1323,12 +1356,14 @@ model Payment {
   updatedAt         DateTime         @updatedAt @db.Timestamptz(6)
   order             Order?           @relation(fields: [orderId], references: [id], onDelete: Restrict)
   contactPurchase   ContactPurchase? @relation(fields: [contactPurchaseId], references: [id], onDelete: Restrict)
+  registrationFee   RegistrationFee? @relation(fields: [registrationFeeId], references: [id], onDelete: Restrict)
   events            PaymentEvent[]
   refunds           Refund[]
 
   @@unique([provider, providerSessionId])
   @@index([orderId])
   @@index([contactPurchaseId])
+  @@index([registrationFeeId])
   @@map("payments")
 }
 
@@ -1417,6 +1452,7 @@ model Invoice {
   number            String   @unique
   orderId           String?  @db.Uuid
   contactPurchaseId String?  @db.Uuid
+  registrationFeeId String?  @db.Uuid
   issuedTo          Json // snapshot of business billing details
   issuedBy          Json // snapshot of platform legal entity
   lines             Json

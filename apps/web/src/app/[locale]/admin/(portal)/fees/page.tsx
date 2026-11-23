@@ -13,17 +13,42 @@ export default function Fees() {
   const contact = useAdmin<any>('/settings/contact');
   const commission = useAdmin<any>('/settings/commission');
   const vat = useAdmin<any>('/settings/vat');
+  const registration = useAdmin<any>('/settings/registration');
   const act = useAdminAction();
   const [c, setC] = useState<any>(null);
   const [k, setK] = useState<any>(null);
   const [v, setV] = useState<any>(null);
+  const [r, setR] = useState<any>(null);
   useEffect(() => { if (contact.data) setC(contact.data); }, [contact.data]);
   useEffect(() => { if (commission.data) setK(commission.data); }, [commission.data]);
   useEffect(() => { if (vat.data) setV(vat.data); }, [vat.data]);
-  if (!c || !k || !v) return <Skeleton className="h-64" />;
+  useEffect(() => { if (registration.data) setR(registration.data); }, [registration.data]);
+  if (!c || !k || !v || !r) return <Skeleton className="h-64" />;
+  const withVat = (fee: string) => (Number(fee) > 0 && /^\d+(\.\d{1,2})?$/.test(fee) ? (Math.round(Number(fee) * (100 + Number(v.standardRate))) / 100).toFixed(2) : null);
   return (
     <div className="max-w-3xl space-y-6">
       <PageHeader title={t('nav.fees')} />
+      <Card>
+        <CardHeader title={t('registrationFee')} description={t('registrationFeeHint')} />
+        <CardBody className="grid gap-6 sm:grid-cols-2">
+          {([['business', t('registrationFeeBusiness')], ['influencer', t('registrationFeeCreator')]] as const).map(([kind, label]) => {
+            const en = `${kind}Enabled`;
+            const fe = `${kind}Fee`;
+            const total = withVat(r[fe]);
+            return (
+              <fieldset key={kind} className="space-y-3">
+                <legend className="mb-2 text-sm font-medium text-navy-900">{label}</legend>
+                <Checkbox label={t('chargeFee')} checked={!!r[en]} onChange={(e) => setR({ ...r, [en]: e.target.checked })} />
+                <Field label={t('feeAmount')} htmlFor={`reg-fee-${kind}`}>
+                  <Input id={`reg-fee-${kind}`} inputMode="decimal" disabled={!r[en]} value={r[fe]} onChange={(e) => setR({ ...r, [fe]: e.target.value })} />
+                </Field>
+                {r[en] && total && <p className="text-xs text-stone-500">{t('feeTotalPreview', { total })}</p>}
+              </fieldset>
+            );
+          })}
+          <div className="sm:col-span-2"><Button onClick={() => act(() => api('/admin/settings/registration', { method: 'PATCH', body: { businessEnabled: r.businessEnabled, businessFee: r.businessFee, influencerEnabled: r.influencerEnabled, influencerFee: r.influencerFee } }))}>{t('saveSettings')}</Button></div>
+        </CardBody>
+      </Card>
       <Card>
         <CardHeader title={t('contactFee')} />
         <CardBody className="grid gap-3 sm:grid-cols-2">

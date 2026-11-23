@@ -11,3 +11,4 @@ export * from './search';
 export * from './ai-query';
 export * from './validation';
 export * from './agreements';
+export * from './registration';

@@ -51,6 +51,8 @@ export const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(1).max(128),
   totp: z.string().regex(/^\d{6}$/).optional(),
+  /** Account type picked on the login page; a mismatch is reported after the password check. */
+  as: z.enum(['BUSINESS', 'INFLUENCER']).optional(),
 });
 
 export const influencerProfileUpdateSchema = z.object({

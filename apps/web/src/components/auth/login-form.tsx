@@ -13,7 +13,8 @@ import { Alert } from '@/components/ui/misc';
 import { portalHome } from '@/components/layout/site-header';
 import { legalLinks } from './legal-links';
 
-export function LoginForm({ admin }: { admin?: boolean }) {
+/** `as` comes from the login chooser: it sets the title, the sign-in options shown and the account type checked by the API. */
+export function LoginForm({ admin, as }: { admin?: boolean; as?: 'BUSINESS' | 'INFLUENCER' }) {
   const t = useTranslations('auth');
   const router = useRouter();
   const qc = useQueryClient();
@@ -33,9 +34,10 @@ export function LoginForm({ admin }: { admin?: boolean }) {
     setBusy(true);
     setError(null);
     try {
-      const me = await api('/auth/login', { body: { email, password, ...(needTotp ? { totp } : {}) } });
+      const me = await api('/auth/login', { body: { email, password, ...(as ? { as } : {}), ...(needTotp ? { totp } : {}) } });
       qc.setQueryData(['me'], me);
       if (me.type === 'ADMIN' && me.requiresTwoFactorSetup) return router.replace('/admin/login?setup=1');
+      if (me.type !== 'ADMIN' && me.registrationFeeStatus === 'PENDING') return router.replace('/complete-registration');
       const next = sp.get('next');
       router.replace(next && next.startsWith('/') && !next.startsWith('//') ? next.replace(/^\/(en|ar)(?=\/|$)/, '') || '/' : portalHome(me.type));
     } catch (e2) {
@@ -54,8 +56,8 @@ export function LoginForm({ admin }: { admin?: boolean }) {
 
   return (
     <div>
-      <h1 className="font-display text-3xl text-navy-900">{t('loginTitle')}</h1>
-      <p className="mt-2 text-sm text-stone-500">{t('loginSubtitle')}</p>
+      <h1 className="font-display text-3xl text-navy-900">{as === 'BUSINESS' ? t('loginBusinessTitle') : as === 'INFLUENCER' ? t('loginInfluencerTitle') : t('loginTitle')}</h1>
+      <p className="mt-2 text-sm text-stone-500">{as === 'BUSINESS' ? t('loginBusinessSubtitle') : as === 'INFLUENCER' ? t('loginInfluencerSubtitle') : t('loginSubtitle')}</p>
       {error && (
         <Alert tone="danger" className="mt-6">
           {error}
@@ -84,30 +86,39 @@ export function LoginForm({ admin }: { admin?: boolean }) {
       </form>
       {!admin && (
         <>
-          <div className="my-6 flex items-center gap-3 text-xs text-stone-400">
-            <span className="h-px flex-1 bg-stone-200" />
-            {t('or')}
-            <span className="h-px flex-1 bg-stone-200" />
-          </div>
+          {((providers.data?.google && as !== 'INFLUENCER') || (as !== 'BUSINESS' && (providers.data?.instagram || providers.data?.tiktok || providers.data?.socialSandbox))) && (
+            <div className="my-6 flex items-center gap-3 text-xs text-stone-400">
+              <span className="h-px flex-1 bg-stone-200" />
+              {t('or')}
+              <span className="h-px flex-1 bg-stone-200" />
+            </div>
+          )}
           <div className="space-y-2">
-            {providers.data?.google && (
+            {providers.data?.google && as !== 'INFLUENCER' && (
               <a href="/api/v1/auth/google/start" className="flex h-11 w-full items-center justify-center gap-2 rounded border border-stone-300 bg-white text-sm hover:border-navy-900">
                 <span className="font-bold text-[#4285F4]">G</span> {t('continueGoogle')}
               </a>
             )}
-            {(providers.data?.instagram || providers.data?.socialSandbox) && social('instagram', !!providers.data?.instagram, <Instagram className="h-4 w-4" />, t('continueInstagram'))}
-            {(providers.data?.tiktok || providers.data?.socialSandbox) && social('tiktok', !!providers.data?.tiktok, <Music2 className="h-4 w-4" />, t('continueTiktok'))}
+            {as !== 'BUSINESS' && (providers.data?.instagram || providers.data?.socialSandbox) && social('instagram', !!providers.data?.instagram, <Instagram className="h-4 w-4" />, t('continueInstagram'))}
+            {as !== 'BUSINESS' && (providers.data?.tiktok || providers.data?.socialSandbox) && social('tiktok', !!providers.data?.tiktok, <Music2 className="h-4 w-4" />, t('continueTiktok'))}
           </div>
           <div className="mt-3 space-y-1 text-xs leading-relaxed text-stone-500">
-            {providers.data?.google && <p>{t.rich('googleTermsNotice', legalLinks)}</p>}
-            {(providers.data?.instagram || providers.data?.tiktok || providers.data?.socialSandbox) && <p>{t.rich('socialTermsNotice', legalLinks)}</p>}
+            {providers.data?.google && as !== 'INFLUENCER' && <p>{t.rich('googleTermsNotice', legalLinks)}</p>}
+            {as !== 'BUSINESS' && (providers.data?.instagram || providers.data?.tiktok || providers.data?.socialSandbox) && <p>{t.rich('socialTermsNotice', legalLinks)}</p>}
           </div>
           <p className="mt-8 text-center text-sm text-stone-500">
             {t('noAccount')}{' '}
-            <Link href="/register" className="font-medium text-navy-900 underline">
+            <Link href={as === 'BUSINESS' ? '/register/business' : as === 'INFLUENCER' ? '/register/influencer' : '/register'} className="font-medium text-navy-900 underline">
               {t('createAccount')}
             </Link>
           </p>
+          {as && (
+            <p className="mt-2 text-center text-sm">
+              <Link href={`/login/${as === 'BUSINESS' ? 'influencer' : 'business'}${sp.toString() ? `?${sp.toString()}` : ''}`} className="text-navy-700 hover:underline">
+                {as === 'BUSINESS' ? t('switchToInfluencer') : t('switchToBusiness')}
+              </Link>
+            </p>
+          )}
           <p className="mt-2 text-center text-xs text-stone-400">{t('neverPasswords')}</p>
         </>
       )}

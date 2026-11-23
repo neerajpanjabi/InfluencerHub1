@@ -268,12 +268,28 @@
       "oauth_denied": "Sign-in was cancelled.",
       "oauth_failed": "Sign-in failed. Please try again.",
       "google_login_business_only": "Google sign-in is available for business accounts.",
-      "TOTP_ALREADY_ENABLED": "Two-factor authentication is already set up for this account. Sign in with your authenticator code."
+      "TOTP_ALREADY_ENABLED": "Two-factor authentication is already set up for this account. Sign in with your authenticator code.",
+      "WRONG_ACCOUNT_TYPE_BUSINESS": "This email belongs to a business account. Log in as a business instead.",
+      "WRONG_ACCOUNT_TYPE_INFLUENCER": "This email belongs to an influencer account. Log in as an influencer instead."
     },
     "acceptTermsBusiness": "I agree to the <business>Business Terms</business>, <platform>Platform Terms</platform> and <privacy>Privacy Policy</privacy>.",
     "acceptTermsCreator": "I agree to the <creator>Creator Terms</creator>, <platform>Platform Terms</platform> and <privacy>Privacy Policy</privacy>.",
     "socialTermsNotice": "Creators signing in with Instagram or TikTok agree to the <creator>Creator Terms</creator>, <platform>Platform Terms</platform> and <privacy>Privacy Policy</privacy>.",
-    "googleTermsNotice": "Businesses signing in with Google agree to the <business>Business Terms</business>, <platform>Platform Terms</platform> and <privacy>Privacy Policy</privacy>."
+    "googleTermsNotice": "Businesses signing in with Google agree to the <business>Business Terms</business>, <platform>Platform Terms</platform> and <privacy>Privacy Policy</privacy>.",
+    "loginChooseTitle": "Log in to InfluenceHub",
+    "loginChooseSubtitle": "Choose the type of account you use.",
+    "loginAsBusiness": "Log in as a business",
+    "loginAsBusinessBody": "Find, contact and book creators for your brand.",
+    "loginAsInfluencer": "Log in as an influencer",
+    "loginAsInfluencerBody": "Manage your profile, enquiries, campaigns and earnings.",
+    "loginBusinessTitle": "Business log in",
+    "loginInfluencerTitle": "Influencer log in",
+    "loginBusinessSubtitle": "Welcome back. Log in to your business account.",
+    "loginInfluencerSubtitle": "Welcome back. Log in to your creator account.",
+    "switchToInfluencer": "Not a business? Log in as an influencer",
+    "switchToBusiness": "Not an influencer? Log in as a business",
+    "chooseAnother": "Choose another account type",
+    "registerFeeNotice": "A one-time registration fee of AED {total} (including VAT) is payable after you sign up."
   },
   "validation": {
     "required": "This field is required.",
@@ -453,6 +469,12 @@
       "BUSINESS": "Business",
       "INFLUENCER": "Creator",
       "ADMIN": "Administrator"
+    },
+    "registrationFeeStatus": {
+      "NOT_REQUIRED": "Not required",
+      "PENDING": "Unpaid",
+      "PAID": "Paid",
+      "WAIVED": "Waived"
     }
   },
   "search": {
@@ -1083,7 +1105,7 @@
       "grading": "Grade configuration",
       "orders": "Bookings",
       "campaigns": "Campaigns",
-      "fees": "Contact fees & commission",
+      "fees": "Fees & commission",
       "payments": "Payments",
       "refunds": "Refunds",
       "payouts": "Payouts",
@@ -1167,7 +1189,20 @@
     "zeroRate": "Zero-result rate",
     "helpfulRate": "Helpful rate",
     "searches": "Searches",
-    "flagged": "Flagged messages"
+    "flagged": "Flagged messages",
+    "registrationFee": "Registration fee",
+    "registrationFeeHint": "One-time fee new accounts pay before they can use the marketplace. Amounts exclude VAT. Changes apply to new sign-ups; existing accounts are not charged.",
+    "registrationFeeBusiness": "Business accounts",
+    "registrationFeeCreator": "Influencer accounts",
+    "chargeFee": "Charge a registration fee",
+    "feeAmount": "Fee (AED, excluding VAT)",
+    "feeTotalPreview": "Customer pays AED {total} including VAT",
+    "feeStatus": "Registration fee",
+    "waiveFee": "Waive fee",
+    "waiveReason": "Reason for waiving",
+    "confirmWaive": "Waive",
+    "requireFee": "Require fee",
+    "registrationFeeRevenue": "Registration fees"
   },
   "pages": {
     "how": {
@@ -1584,7 +1619,9 @@
     "QUOTATION_EXPIRED": "This quotation has expired.",
     "DAILY_LIMIT_REACHED": "Daily contact limit reached.",
     "INSUFFICIENT_PERMISSION": "Your admin role does not allow this action.",
-    "ADMIN_2FA_REQUIRED": "Complete two-factor authentication to continue."
+    "ADMIN_2FA_REQUIRED": "Complete two-factor authentication to continue.",
+    "REGISTRATION_FEE_REQUIRED": "Pay the registration fee to start using InfluenceHub.",
+    "REGISTRATION_FEE_NOT_DUE": "No registration fee is due on this account."
   },
   "portal": {
     "groups": {
@@ -1602,5 +1639,28 @@
       "finance": "Finance",
       "system": "System"
     }
+  },
+  "registration": {
+    "title": "Complete your registration",
+    "bodyBusiness": "Your business account is created. Pay the one-time registration fee to start finding and booking creators.",
+    "bodyInfluencer": "Your creator account is created. Pay the one-time registration fee to publish your profile and receive enquiries.",
+    "fee": "Registration fee",
+    "vat": "VAT",
+    "total": "Total",
+    "oneTime": "One-time payment. No subscription.",
+    "payNow": "Pay AED {total}",
+    "secure": "You will pay on a secure checkout page. InfluenceHub never stores your card details.",
+    "confirming": "Confirming your payment…",
+    "confirmingSlow": "This is taking longer than usual. Refresh the page in a minute; you will not be charged twice.",
+    "paidTitle": "Payment received",
+    "paidBody": "Thank you. Your account is now active.",
+    "waivedTitle": "Your account is ready",
+    "waivedBody": "No registration fee is due on your account.",
+    "continue": "Continue to your dashboard",
+    "receipt": "View receipt {number}",
+    "cancelled": "The payment was not completed. You can try again.",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {email}",
+    "receiptTitle": "Registration fee receipt"
   }
 }

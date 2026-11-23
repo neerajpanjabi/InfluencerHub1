@@ -6,6 +6,7 @@ export const USER_TYPES = 'userTypes';
 export const PERMISSIONS_KEY = 'permissions';
 export const SKIP_CSRF = 'skipCsrf';
 export const ALLOW_PENDING_2FA = 'allowPending2fa';
+export const ALLOW_UNPAID_REGISTRATION = 'allowUnpaidRegistration';
 
 /** Route does not require authentication (auth is still parsed if present). */
 export const Public = () => SetMetadata(IS_PUBLIC, true);
@@ -17,6 +18,8 @@ export const RequirePermissions = (...perms: Permission[]) => SetMetadata(PERMIS
 export const SkipCsrf = () => SetMetadata(SKIP_CSRF, true);
 /** Admin endpoints reachable before 2FA enrolment completes (2FA setup itself). */
 export const AllowPending2fa = () => SetMetadata(ALLOW_PENDING_2FA, true);
+/** Reachable before a new account has paid its registration fee (sign-in, the fee itself). */
+export const AllowUnpaidRegistration = () => SetMetadata(ALLOW_UNPAID_REGISTRATION, true);
 
 export interface AuthUser {
   id: string;

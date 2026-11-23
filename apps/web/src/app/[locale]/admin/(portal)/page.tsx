@@ -24,6 +24,7 @@ export default function AdminDashboard() {
         <StatCard label={t('gbv')} value={m(d.grossBookingValue)} />
         <StatCard label={t('commission')} value={m(d.commissionRevenue)} />
         <StatCard label={t('contactFees')} value={m(d.contactFeeRevenue)} />
+        <StatCard label={ta('registrationFeeRevenue')} value={m(d.registrationFeeRevenue)} />
         <StatCard label={t('refunds')} value={m(d.refundsTotal)} hint={`${d.pendingRefunds} pending`} />
         <StatCard label={t('pendingVerifications')} value={d.pendingVerifications} />
         <StatCard label={t('disputes')} value={d.openDisputes} />

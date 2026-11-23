@@ -1,11 +1,12 @@
 import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
-import { AuthUser, CurrentUser } from '../../common/decorators';
+import { AllowUnpaidRegistration, AuthUser, CurrentUser } from '../../common/decorators';
 import { zbody } from '../../common/pipes/zod.pipe';
 import { NotificationsService } from './notifications.service';
 
 @ApiTags('notifications')
+@AllowUnpaidRegistration()
 @Controller('notifications')
 export class NotificationsController {
   constructor(private readonly svc: NotificationsService) {}

@@ -5,7 +5,7 @@ import { hasPermission, type Permission } from '@influencehub/shared';
 import { env } from '../../config/env';
 import { PrismaService } from '../services/prisma.service';
 import { CryptoService } from '../services/crypto.service';
-import { ALLOW_PENDING_2FA, AuthUser, IS_PUBLIC, PERMISSIONS_KEY, SKIP_CSRF, USER_TYPES } from '../decorators';
+import { ALLOW_PENDING_2FA, ALLOW_UNPAID_REGISTRATION, AuthUser, IS_PUBLIC, PERMISSIONS_KEY, SKIP_CSRF, USER_TYPES } from '../decorators';
 
 export const ACCESS_COOKIE = 'ih_at';
 export const REFRESH_COOKIE = 'ih_rt';
@@ -48,7 +48,7 @@ export class AuthGuard implements CanActivate {
     if (token) {
       try {
         const claims = jwt.verify(token, env().JWT_SECRET, { algorithms: ['HS256'], audience: 'influencehub-api', issuer: 'influencehub' }) as unknown as AccessClaims;
-        const session = await this.prisma.session.findUnique({ where: { id: claims.sid }, select: { revokedAt: true, expiresAt: true, user: { select: { status: true, roles: { select: { role: { select: { key: true } } } } } } } });
+        const session = await this.prisma.session.findUnique({ where: { id: claims.sid }, select: { revokedAt: true, expiresAt: true, user: { select: { status: true, registrationFeeStatus: true, roles: { select: { role: { select: { key: true } } } } } } } });
         if (session && !session.revokedAt && session.expiresAt > new Date() && session.user.status === 'ACTIVE') {
           req.user = {
             id: claims.sub,
@@ -58,6 +58,7 @@ export class AuthGuard implements CanActivate {
             locale: claims.loc,
             roles: session.user.roles.map((r) => r.role.key),
           } satisfies AuthUser;
+          req.registrationFeePending = session.user.registrationFeeStatus === 'PENDING';
         }
       } catch {
         /* invalid/expired token → treated as anonymous */
@@ -74,6 +75,10 @@ export class AuthGuard implements CanActivate {
       if (user.type !== 'ADMIN') throw new ForbiddenException({ code: 'FORBIDDEN' });
       const allowPending = this.reflector.getAllAndOverride<boolean>(ALLOW_PENDING_2FA, targets);
       if (!user.tfa && !allowPending) throw new ForbiddenException({ code: 'ADMIN_2FA_REQUIRED' });
+    }
+    // New accounts must pay the one-time registration fee before using the marketplace.
+    if (req.registrationFeePending && user.type !== 'ADMIN' && !this.reflector.getAllAndOverride<boolean>(ALLOW_UNPAID_REGISTRATION, targets)) {
+      throw new ForbiddenException({ code: 'REGISTRATION_FEE_REQUIRED' });
     }
     if (types?.length && !types.includes(user.type)) throw new ForbiddenException({ code: 'FORBIDDEN' });
     if (perms?.length && !hasPermission(user.roles, perms)) throw new ForbiddenException({ code: 'INSUFFICIENT_PERMISSION' });

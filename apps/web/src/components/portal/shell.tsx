@@ -34,12 +34,13 @@ export function PortalShell({ type, nav, children }: { type: 'BUSINESS' | 'INFLU
     if (!me) router.replace(type === 'ADMIN' ? '/admin/login' : `/login?next=${encodeURIComponent(pathname)}`);
     else if (me.type !== type) router.replace(me.type === 'BUSINESS' ? '/business' : me.type === 'INFLUENCER' ? '/influencer' : '/admin');
     else if (type === 'ADMIN' && !me.twoFactorPassed) router.replace('/admin/login?setup=1');
+    else if (type !== 'ADMIN' && me.registrationFeeStatus === 'PENDING') router.replace('/complete-registration');
   }, [me, isLoading, type, router, pathname]);
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
 
-  if (isLoading || !me || me.type !== type) {
+  if (isLoading || !me || me.type !== type || (type !== 'ADMIN' && me.registrationFeeStatus === 'PENDING')) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <Skeleton className="h-10 w-48" />

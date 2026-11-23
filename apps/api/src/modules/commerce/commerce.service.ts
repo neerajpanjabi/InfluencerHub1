@@ -329,8 +329,8 @@ export class CommerceService {
   async payments_(userId: string) {
     const b = await this.business(userId);
     const [payments, invoices] = await Promise.all([
-      this.prisma.payment.findMany({ where: { OR: [{ order: { businessId: b.id } }, { contactPurchase: { businessId: b.id } }] }, orderBy: { createdAt: 'desc' }, take: 100, select: { id: true, purpose: true, amount: true, currency: true, status: true, provider: true, createdAt: true, succeededAt: true, order: { select: { id: true, number: true } }, contactPurchase: { select: { influencer: { select: { displayName: true } } } } } }),
-      this.prisma.invoice.findMany({ where: { OR: [{ order: { businessId: b.id } }, { contactPurchaseId: { in: (await this.prisma.contactPurchase.findMany({ where: { businessId: b.id }, select: { id: true } })).map((c) => c.id) } }] }, orderBy: { issuedAt: 'desc' } }),
+      this.prisma.payment.findMany({ where: { OR: [{ order: { businessId: b.id } }, { contactPurchase: { businessId: b.id } }, { registrationFee: { userId: b.userId } }] }, orderBy: { createdAt: 'desc' }, take: 100, select: { id: true, purpose: true, amount: true, currency: true, status: true, provider: true, createdAt: true, succeededAt: true, order: { select: { id: true, number: true } }, contactPurchase: { select: { influencer: { select: { displayName: true } } } } } }),
+      this.prisma.invoice.findMany({ where: { OR: [{ order: { businessId: b.id } }, { contactPurchaseId: { in: (await this.prisma.contactPurchase.findMany({ where: { businessId: b.id }, select: { id: true } })).map((c) => c.id) } }, { registrationFeeId: { in: (await this.prisma.registrationFee.findMany({ where: { userId: b.userId }, select: { id: true } })).map((c) => c.id) } }] }, orderBy: { issuedAt: 'desc' } }),
     ]);
     return { payments, invoices };
   }
@@ -338,7 +338,10 @@ export class CommerceService {
   async invoice(userId: string, invoiceId: string, isAdmin = false) {
     const inv = await this.prisma.invoice.findUnique({ where: { id: invoiceId }, include: { order: { select: { businessId: true, number: true } } } });
     if (!inv) throw new NotFoundException();
-    if (!isAdmin) {
+    if (!isAdmin && inv.registrationFeeId) {
+      // Registration invoices belong to the paying user, business or creator.
+      if (!(await this.prisma.registrationFee.findFirst({ where: { id: inv.registrationFeeId, userId } }))) throw new NotFoundException();
+    } else if (!isAdmin) {
       const b = await this.business(userId);
       const owns = inv.order ? inv.order.businessId === b.id : inv.contactPurchaseId ? !!(await this.prisma.contactPurchase.findFirst({ where: { id: inv.contactPurchaseId, businessId: b.id } })) : false;
       if (!owns) throw new NotFoundException();

@@ -17,7 +17,7 @@ Interactive OpenAPI/Swagger UI: **`/api/docs`** (non-production environments).
 |---|---|---|---|
 | POST | `/auth/register/business` | public | `businessRegistrationSchema` |
 | POST | `/auth/register/influencer` | public | `influencerRegistrationSchema` |
-| POST | `/auth/login` | public | `{email,password,totp?}` → profile + `requiresTwoFactorSetup` |
+| POST | `/auth/login` | public | `{email,password,totp?,as?}` → profile + `requiresTwoFactorSetup`. `as` (`BUSINESS`/`INFLUENCER`) is the type picked on the login page; a mismatch returns `WRONG_ACCOUNT_TYPE_BUSINESS`/`_INFLUENCER` (only after a correct password) |
 | POST | `/auth/refresh` · `/auth/logout` | cookie | rotation + reuse detection |
 | GET | `/auth/me` | user | |
 | POST | `/auth/locale` | user | `{locale:'en'|'ar'}` |
@@ -27,6 +27,20 @@ Interactive OpenAPI/Swagger UI: **`/api/docs`** (non-production environments).
 | POST | `/auth/2fa/setup` · `/auth/2fa/enable` | admin | mandatory for admins |
 | GET | `/auth/providers` | public | which OAuth providers are configured |
 | GET | `/auth/google/start` · `/auth/google/callback` | public | OIDC + PKCE |
+
+### Registration fee
+New business/creator accounts start with `registrationFeeStatus: PENDING` when a fee is enabled for their type (Admin → Fees & commission). Until it is `PAID` or `WAIVED`, every endpoint except auth, notifications, privacy and the ones below returns `403 REGISTRATION_FEE_REQUIRED`. Existing accounts are `NOT_REQUIRED`.
+
+| Method | Path | Auth | Notes |
+|---|---|---|---|
+| GET | `/registration-fee/pricing` | public | `{business,influencer}: {required, fee, vat, total}` (AED) |
+| GET | `/registration-fee` | business/creator | status, amounts, latest receipt |
+| POST | `/registration-fee/checkout` | business/creator | `{idempotencyKey, locale?}` → `{checkoutUrl}`; resumes a pending checkout instead of creating a second charge |
+| GET | `/registration-fee/invoices/:id` | business/creator | own registration receipt |
+| PATCH | `/admin/settings/registration` | `contact_fees.manage` | `{businessEnabled, businessFee, influencerEnabled, influencerFee}` (VAT-exclusive) |
+| POST | `/admin/users/:id/registration-fee/waive` · `/require` | `users.manage` | `{reason}` for waive; audited |
+
+Paid fees post `CASH_CLEARING` / `PLATFORM_REGISTRATION_FEE_REVENUE` / `VAT_PAYABLE` ledger entries and issue an invoice. A payment that completes after the account was already paid or waived is flagged for refund.
 
 ### Social (creators)
 | GET | `/social/accounts` | creator | accounts, latest metrics (with source/verification), permissions, sync logs |

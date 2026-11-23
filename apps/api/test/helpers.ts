@@ -5,12 +5,16 @@ import { randomUUID } from 'crypto';
 import { CookieAccessInfo } from 'cookiejar';
 import { createApp } from '../src/bootstrap';
 import { PrismaService } from '../src/common/services/prisma.service';
+import { SettingsService } from '../src/common/services/settings.service';
 
 let appPromise: Promise<NestExpressApplication> | null = null;
 export async function getApp() {
   if (!appPromise) {
     appPromise = createApp().then(async (a) => {
       await a.init();
+      // Most suites exercise other features: start with the registration fee off.
+      // registration-fee.spec.ts switches it on for its own cases.
+      await setRegistrationFee({ businessEnabled: false, influencerEnabled: false }, a);
       return a;
     });
   }
@@ -18,6 +22,13 @@ export async function getApp() {
 }
 export async function prisma() {
   return (await getApp()).get(PrismaService);
+}
+
+/** Writes registration fee settings directly (bypasses the admin API). */
+export async function setRegistrationFee(v: Record<string, unknown>, app?: NestExpressApplication) {
+  app ??= await getApp();
+  const settings = app.get(SettingsService);
+  await settings.set('registration', { ...(await settings.registration()), ...v });
 }
 
 export const uid = () => randomUUID().slice(0, 8);

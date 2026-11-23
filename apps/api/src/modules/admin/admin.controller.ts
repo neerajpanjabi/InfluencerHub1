@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
-import { ADMIN_ROLES, CAMPAIGN_STATUSES, EMIRATES, passwordSchema } from '@influencehub/shared';
+import { ADMIN_ROLES, CAMPAIGN_STATUSES, EMIRATES, passwordSchema, registrationSettingsSchema } from '@influencehub/shared';
 import { ReqMeta, RequirePermissions } from '../../common/decorators';
 import { zbody } from '../../common/pipes/zod.pipe';
 import type { AuditContext } from '../../common/services/audit.service';
@@ -131,6 +131,11 @@ export class AdminController {
   @Patch('settings/contact')
   contactSettings(@ReqMeta() m: AuditContext, @Body(zbody(z.object({ contactFee: z.string().regex(/^\d+(\.\d{1,2})?$/).optional(), freeContactAllowance: z.number().int().min(0).max(100).optional(), accessDurationDays: z.number().int().min(1).max(3650).nullable().optional(), maxContactsPerDay: z.number().int().min(1).max(1000).optional(), refundPolicy: z.enum(['NON_REFUNDABLE', 'REFUNDABLE_IF_NO_REPLY_7_DAYS', 'MANUAL_REVIEW']).optional(), packages: z.array(z.object({ key: z.string(), contacts: z.number().int().min(1), price: z.string() })).optional() }).strict())) b: any) {
     return this.svc.setSetting(m, 'contact', b);
+  }
+  @RequirePermissions('contact_fees.manage')
+  @Patch('settings/registration')
+  registrationSettings(@ReqMeta() m: AuditContext, @Body(zbody(registrationSettingsSchema)) b: any) {
+    return this.svc.setSetting(m, 'registration', b);
   }
   @RequirePermissions('commissions.manage')
   @Patch('settings/commission')

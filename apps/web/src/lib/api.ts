@@ -32,7 +32,14 @@ export async function api<T = any>(path: string, init: { method?: string; body?:
   }
   const text = await res.text();
   const data = text ? JSON.parse(text) : null;
-  if (!res.ok) throw new ApiError(res.status, data?.code ?? 'ERROR', data);
+  if (!res.ok) {
+    // An unpaid new account reached a marketplace feature: send it to the registration fee page.
+    if (res.status === 403 && data?.code === 'REGISTRATION_FEE_REQUIRED' && typeof window !== 'undefined' && !window.location.pathname.includes('/complete-registration')) {
+      const locale = window.location.pathname.split('/')[1] === 'ar' ? 'ar' : 'en';
+      window.location.assign(`/${locale}/complete-registration`);
+    }
+    throw new ApiError(res.status, data?.code ?? 'ERROR', data);
+  }
   return data as T;
 }
 

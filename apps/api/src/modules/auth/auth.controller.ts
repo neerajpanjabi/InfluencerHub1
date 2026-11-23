@@ -5,7 +5,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { businessRegistrationSchema, influencerRegistrationSchema, loginSchema, passwordSchema, emailSchema, type BusinessRegistration, type InfluencerRegistration } from '@influencehub/shared';
 import { env } from '../../config/env';
-import { AllowPending2fa, AuthUser, CurrentUser, Public, UserTypes } from '../../common/decorators';
+import { AllowPending2fa, AllowUnpaidRegistration, AuthUser, CurrentUser, Public, UserTypes } from '../../common/decorators';
 import { zbody } from '../../common/pipes/zod.pipe';
 import { AuthService } from './auth.service';
 import { OAuthStateService } from './oauth-state.service';
@@ -13,6 +13,7 @@ import { OAuthStateService } from './oauth-state.service';
 const meta = (req: Request) => ({ ip: req.ip, userAgent: req.headers['user-agent'] });
 
 @ApiTags('auth')
+@AllowUnpaidRegistration()
 @Controller('auth')
 export class AuthController {
   constructor(private readonly auth: AuthService, private readonly states: OAuthStateService) {}
@@ -40,7 +41,7 @@ export class AuthController {
   @HttpCode(200)
   @Post('login')
   async login(@Body(zbody(loginSchema)) dto: z.infer<typeof loginSchema>, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    const { user, tfaPassed } = await this.auth.login(dto.email, dto.password, dto.totp, meta(req));
+    const { user, tfaPassed } = await this.auth.login(dto.email, dto.password, dto.totp, meta(req), dto.as);
     await this.auth.createSession(user, res, meta(req), tfaPassed);
     return { ...(await this.auth.me(user.id)), requiresTwoFactorSetup: user.type === 'ADMIN' && !user.twoFactorEnabled };
   }
@@ -161,17 +162,17 @@ export class AuthController {
   @Get('google/callback')
   async googleCallback(@Query('code') code: string, @Query('state') state: string, @Query('error') error: string | undefined, @Req() req: Request, @Res() res: Response) {
     const web = env().WEB_ORIGIN;
-    if (error) return res.redirect(`${web}/en/login?error=oauth_denied`);
+    if (error) return res.redirect(`${web}/en/login/business?error=oauth_denied`);
     try {
       const st = await this.states.consume(state, 'GOOGLE');
       const profile = await this.auth.googleExchange(code, st.codeVerifier!);
       const { user, isNew } = await this.auth.loginWithGoogle(profile);
-      if (user.status !== 'ACTIVE') return res.redirect(`${web}/en/login?error=account_inactive`);
+      if (user.status !== 'ACTIVE') return res.redirect(`${web}/en/login/business?error=account_inactive`);
       await this.auth.createSession(user, res, meta(req));
       return res.redirect(`${web}/${user.locale}${isNew ? '/business/onboarding' : st.redirectPath ?? '/business'}`);
     } catch (e) {
       const code = (e as any)?.response?.code ?? 'oauth_failed';
-      return res.redirect(`${web}/en/login?error=${encodeURIComponent(String(code).toLowerCase())}`);
+      return res.redirect(`${web}/en/login/business?error=${encodeURIComponent(String(code).toLowerCase())}`);
     }
   }
 }

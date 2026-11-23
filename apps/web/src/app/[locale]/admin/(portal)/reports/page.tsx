@@ -33,7 +33,7 @@ export default function Reports() {
   return (
     <div className="space-y-6">
       <PageHeader title={t('revenueReport')} actions={<><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" /><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" /><Select value={groupBy} onChange={(e) => setGroupBy(e.target.value as any)} className="w-32"><option value="day">{t('day')}</option><option value="week">{t('week')}</option><option value="month">{t('month')}</option></Select><Button variant="outline" onClick={csv}>CSV</Button><Button variant="outline" onClick={() => act(() => api('/admin/reports/reconcile', { body: { provider: 'sandbox', from: new Date(from).toISOString(), to: new Date(to).toISOString() } }))}>{t('reconcile')}</Button></>} />
-      <Table head={['Period', 'GBV', 'Orders', t('dashboard.commission'), t('dashboard.contactFees'), 'VAT', t('dashboard.refunds'), 'Processing fees', 'Payouts', 'Platform net']}>
+      <Table head={['Period', 'GBV', 'Orders', t('dashboard.commission'), t('dashboard.contactFees'), t('registrationFeeRevenue'), 'VAT', t('dashboard.refunds'), 'Processing fees', 'Payouts', 'Platform net']}>
         {rev.data?.map((r) => (
           <tr key={r.period}>
             <Td className="whitespace-nowrap text-xs">{r.period}</Td>
@@ -41,6 +41,7 @@ export default function Reports() {
             <Td>{r.paidOrders}</Td>
             <Td>{m(r.commissionRevenue)}</Td>
             <Td>{m(r.contactFeeRevenue)}</Td>
+            <Td>{m(r.registrationFeeRevenue)}</Td>
             <Td>{m(r.vatCollected)}</Td>
             <Td>{m(r.refunds)}</Td>
             <Td>{m(r.processingFees)}</Td>
@@ -48,7 +49,7 @@ export default function Reports() {
             <Td className="font-medium">{m(r.platformNetRevenue)}</Td>
           </tr>
         ))}
-        <tr className="bg-stone-50 font-semibold"><Td>Σ</Td><Td>{m(sum('grossBookingValue'))}</Td><Td>{sum('paidOrders')}</Td><Td>{m(sum('commissionRevenue'))}</Td><Td>{m(sum('contactFeeRevenue'))}</Td><Td>{m(sum('vatCollected'))}</Td><Td>{m(sum('refunds'))}</Td><Td>{m(sum('processingFees'))}</Td><Td>{m(sum('payouts'))}</Td><Td>{m(sum('platformNetRevenue'))}</Td></tr>
+        <tr className="bg-stone-50 font-semibold"><Td>Σ</Td><Td>{m(sum('grossBookingValue'))}</Td><Td>{sum('paidOrders')}</Td><Td>{m(sum('commissionRevenue'))}</Td><Td>{m(sum('contactFeeRevenue'))}</Td><Td>{m(sum('registrationFeeRevenue'))}</Td><Td>{m(sum('vatCollected'))}</Td><Td>{m(sum('refunds'))}</Td><Td>{m(sum('processingFees'))}</Td><Td>{m(sum('payouts'))}</Td><Td>{m(sum('platformNetRevenue'))}</Td></tr>
       </Table>
       <Tabs value={dim} onChange={setDim} items={[{ value: 'category', label: t('byCategory') }, { value: 'influencer', label: t('byInfluencer') }, { value: 'business', label: t('byBusiness') }]} />
       <Table head={['Name', t('dashboard.commission'), t('dashboard.contactFees'), 'Creator earnings']}>

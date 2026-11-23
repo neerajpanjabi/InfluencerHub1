@@ -48,8 +48,12 @@ export class PaymentsController {
     if (!sandboxAllowed() || env().PAYMENT_PROVIDER !== 'sandbox') throw new NotFoundException();
     const outcome = body?.outcome === 'failed' ? 'failed' : 'succeeded';
     const payment = await this.payments.simulateSandboxOutcome(sessionId, outcome);
-    const full = await this.prisma.payment.findUniqueOrThrow({ where: { id: payment.id }, include: { contactPurchase: { include: { influencer: true } } } });
+    const full = await this.prisma.payment.findUniqueOrThrow({ where: { id: payment.id }, include: { contactPurchase: { include: { influencer: true } }, registrationFee: { include: { user: { select: { locale: true } } } } } });
     const web = env().WEB_ORIGIN;
+    if (full.registrationFee) {
+      const loc = full.registrationFee.user.locale === 'ar' ? 'ar' : 'en';
+      return res.redirect(`${web}/${loc}/complete-registration?${outcome === 'succeeded' ? 'paid=1' : 'cancelled=1'}`);
+    }
     if (full.orderId) return res.redirect(`${web}/en/business/orders/${full.orderId}?payment=${outcome}`);
     return res.redirect(`${web}/en/creators/${full.contactPurchase?.influencer.slug}?contact=${outcome === 'succeeded' ? 'success' : 'failed'}`);
   }

@@ -196,6 +196,7 @@ export class FinanceService {
       const m = periods.get(k) ?? {};
       const commission = m.PLATFORM_COMMISSION_REVENUE ?? 0;
       const contact = m.PLATFORM_CONTACT_FEE_REVENUE ?? 0;
+      const registration = m.PLATFORM_REGISTRATION_FEE_REVENUE ?? 0;
       const fees = m.PROCESSING_FEE_EXPENSE ?? 0;
       return {
         period: k,
@@ -203,12 +204,13 @@ export class FinanceService {
         paidOrders: gbvMap.get(k)?.orders ?? 0,
         commissionRevenue: commission,
         contactFeeRevenue: contact,
+        registrationFeeRevenue: registration,
         vatCollected: m.VAT_PAYABLE ?? 0,
         refunds: m.REFUNDS ?? 0,
         processingFees: fees,
         influencerPayable: m.INFLUENCER_PAYABLE ?? 0,
         payouts: m.PAYOUTS ?? 0,
-        platformNetRevenue: Math.round((commission + contact - fees) * 100) / 100,
+        platformNetRevenue: Math.round((commission + contact + registration - fees) * 100) / 100,
       };
     });
   }

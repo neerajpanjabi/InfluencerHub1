@@ -50,6 +50,8 @@ import { AdminController } from './modules/admin/admin.controller';
 import { HealthController } from './modules/health/health.controller';
 import { FinanceController } from './modules/finance/finance.controller';
 import { AgreementsService } from './modules/agreements/agreements.service';
+import { RegistrationFeeService } from './modules/registration/registration-fee.service';
+import { RegistrationFeeController, AdminRegistrationFeeController } from './modules/registration/registration-fee.controller';
 import { AgreementsController, AdminAgreementsController } from './modules/agreements/agreements.controller';
 
 /** Infrastructure + domain services shared by the API and the worker. */
@@ -59,13 +61,13 @@ import { AgreementsController, AdminAgreementsController } from './modules/agree
     PrismaService, CryptoService, AuditService, SettingsService, QueueService, EmailService, NotificationsService,
     GradingService, SocialService, InfluencersService, InfluencerSearchService, ServicesService, LedgerService, FinanceService,
     PaymentsService, FulfilmentService, CommerceService, ContactService, QuotationsService, CampaignsService, MessagingService,
-    UploadsService, AiService, PrivacyService, AdminService, AgreementsService,
+    UploadsService, AiService, PrivacyService, AdminService, AgreementsService, RegistrationFeeService,
   ],
   exports: [
     PrismaService, CryptoService, AuditService, SettingsService, QueueService, EmailService, NotificationsService,
     GradingService, SocialService, InfluencersService, InfluencerSearchService, ServicesService, LedgerService, FinanceService,
     PaymentsService, FulfilmentService, CommerceService, ContactService, QuotationsService, CampaignsService, MessagingService,
-    UploadsService, AiService, PrivacyService, AdminService, AgreementsService,
+    UploadsService, AiService, PrivacyService, AdminService, AgreementsService, RegistrationFeeService,
   ],
 })
 export class CoreModule {}
@@ -81,7 +83,7 @@ export class CoreModule {}
   ],
   controllers: [
     NotificationsController, SocialController, InfluencersController, ServicesController, PaymentsController, CommerceController,
-    QuotationsController, CampaignsController, MessagingController, UploadsController, AiController, PrivacyController, AdminController, HealthController, FinanceController, AgreementsController, AdminAgreementsController,
+    QuotationsController, CampaignsController, MessagingController, UploadsController, AiController, PrivacyController, AdminController, HealthController, FinanceController, AgreementsController, AdminAgreementsController, RegistrationFeeController, AdminRegistrationFeeController,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AppThrottlerGuard },

@@ -21,12 +21,19 @@ export class FulfilmentService {
 
   async onPaymentSucceeded(tx: Prisma.TransactionClient, payment: Payment): Promise<() => Promise<void>> {
     if (payment.purpose === 'CONTACT') return this.fulfilContact(tx, payment);
+    if (payment.purpose === 'REGISTRATION') return this.fulfilRegistration(tx, payment);
     return this.fulfilOrder(tx, payment);
   }
 
   async onPaymentFailed(tx: Prisma.TransactionClient, payment: Payment): Promise<() => Promise<void>> {
     if (payment.contactPurchaseId) {
       await tx.contactPurchase.update({ where: { id: payment.contactPurchaseId }, data: { status: 'FAILED' } });
+    }
+    if (payment.registrationFeeId) {
+      const fee = await tx.registrationFee.update({ where: { id: payment.registrationFeeId }, data: { status: 'FAILED' }, include: { user: true } });
+      return async () => {
+        await this.notifications.notify(fee.userId, 'PAYMENT_FAILED', { reference: 'registration fee' }, '/complete-registration');
+      };
     }
     let userId: string | undefined;
     let reference = '';
@@ -77,6 +84,53 @@ export class FulfilmentService {
       await this.notifications.notify(cp.business.userId, 'CONTACT_PURCHASED', { name: cp.influencer.displayName }, `/business/messages?c=${conv.id}`);
       await this.notifications.notify(cp.influencer.userId, 'NEW_ENQUIRY', { business: cp.business.businessName }, `/influencer/messages?c=${conv.id}`);
       await this.notifications.notify(cp.business.userId, 'PAYMENT_SUCCEEDED', { amount: cp.totalAmount.toString(), reference: 'contact unlock' }, '/business/payments');
+    };
+  }
+
+  private async fulfilRegistration(tx: Prisma.TransactionClient, payment: Payment) {
+    const fee = await tx.registrationFee.findUniqueOrThrow({ where: { id: payment.registrationFeeId! }, include: { user: { include: { businessProfile: true, influencerProfile: true } } } });
+    const now = new Date();
+    await tx.registrationFee.update({ where: { id: fee.id }, data: { status: 'SUCCEEDED', paidAt: now } });
+    const due = fee.user.registrationFeeStatus === 'PENDING';
+    if (due) await tx.user.update({ where: { id: fee.userId }, data: { registrationFeeStatus: 'PAID' } });
+    const b = fee.user.businessProfile;
+    const i = fee.user.influencerProfile;
+    const amount = toMinor(fee.amount.toString());
+    const vat = toMinor(fee.vatAmount.toString());
+    await this.ledger.post(tx, { type: 'REGISTRATION_FEE', id: fee.id }, [
+      { account: 'CASH_CLEARING', direction: 'DEBIT', amountMinor: amount + vat, businessId: b?.id, influencerId: i?.id, description: 'Registration fee received' },
+      { account: 'PLATFORM_REGISTRATION_FEE_REVENUE', direction: 'CREDIT', amountMinor: amount, businessId: b?.id, influencerId: i?.id, description: 'Registration fee revenue' },
+      { account: 'VAT_PAYABLE', direction: 'CREDIT', amountMinor: vat, businessId: b?.id, influencerId: i?.id, description: 'VAT on registration fee' },
+    ]);
+    if (payment.processingFee && toMinor(payment.processingFee.toString()) > 0) {
+      const pf = toMinor(payment.processingFee.toString());
+      await this.ledger.post(tx, { type: 'PAYMENT', id: payment.id }, [
+        { account: 'PROCESSING_FEE_EXPENSE', direction: 'DEBIT', amountMinor: pf, businessId: b?.id, influencerId: i?.id, description: `Processing fee (${payment.provider})` },
+        { account: 'CASH_CLEARING', direction: 'CREDIT', amountMinor: pf, businessId: b?.id, influencerId: i?.id, description: `Processing fee (${payment.provider})` },
+      ]);
+    }
+    const platform = await this.settings.platform();
+    await tx.invoice.create({
+      data: {
+        number: await nextNumber(tx, 'invoice_number_seq', 'INV'),
+        registrationFeeId: fee.id,
+        issuedTo: b
+          ? { name: b.businessName, email: b.businessEmail, trn: b.trnNumber, emirate: b.emirate, city: b.city }
+          : { name: i?.fullName || i?.displayName || fee.user.email, email: fee.user.email, trn: null, emirate: i?.emirate ?? null, city: i?.city ?? null },
+        issuedBy: { name: platform.legalName, trn: platform.trn, address: platform.address },
+        lines: [{ description: fee.userType === 'BUSINESS' ? 'Business account registration fee' : 'Creator account registration fee', net: fee.amount.toString(), vat: fee.vatAmount.toString() }] as Prisma.InputJsonValue,
+        subtotal: fee.amount,
+        vatTotal: fee.vatAmount,
+        total: fee.totalAmount,
+      },
+    });
+    if (!due) {
+      // Already paid or waived (e.g. two checkouts completed): flag this one for refund review.
+      await tx.refund.create({ data: { paymentId: payment.id, amount: fee.totalAmount, reason: 'DUPLICATE_REGISTRATION_FEE', idempotencyKey: `dup-registration-${payment.id}`, status: 'REQUESTED' } });
+    }
+    const home = fee.userType === 'BUSINESS' ? '/business' : '/influencer';
+    return async () => {
+      await this.notifications.notify(fee.userId, 'PAYMENT_SUCCEEDED', { amount: fee.totalAmount.toString(), reference: 'registration fee' }, home);
     };
   }
 

@@ -187,3 +187,14 @@ describe('UAE validation', () => {
     expect(passwordSchema.safeParse('Str0ngPassword!').success).toBe(true);
   });
 });
+
+describe('registration fee', () => {
+  it('applies per account type and never to admins', async () => {
+    const { registrationFeeFor, DEFAULT_REGISTRATION_SETTINGS: d } = await import('./index');
+    expect(registrationFeeFor(d, 'BUSINESS')).toBe('50.00');
+    expect(registrationFeeFor(d, 'INFLUENCER')).toBe('25.00');
+    expect(registrationFeeFor(d, 'ADMIN')).toBeNull();
+    expect(registrationFeeFor({ ...d, influencerEnabled: false }, 'INFLUENCER')).toBeNull();
+    expect(registrationFeeFor({ ...d, businessFee: '0' }, 'BUSINESS')).toBeNull();
+  });
+});

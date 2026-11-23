@@ -268,12 +268,28 @@
       "oauth_denied": "تم إلغاء تسجيل الدخول.",
       "oauth_failed": "فشل تسجيل الدخول. حاول مرة أخرى.",
       "google_login_business_only": "تسجيل الدخول عبر Google متاح لحسابات الشركات.",
-      "TOTP_ALREADY_ENABLED": "المصادقة الثنائية مفعّلة بالفعل لهذا الحساب. سجّل الدخول باستخدام رمز تطبيق المصادقة."
+      "TOTP_ALREADY_ENABLED": "المصادقة الثنائية مفعّلة بالفعل لهذا الحساب. سجّل الدخول باستخدام رمز تطبيق المصادقة.",
+      "WRONG_ACCOUNT_TYPE_BUSINESS": "هذا البريد الإلكتروني مرتبط بحساب شركة. سجّل الدخول كشركة بدلاً من ذلك.",
+      "WRONG_ACCOUNT_TYPE_INFLUENCER": "هذا البريد الإلكتروني مرتبط بحساب مؤثر. سجّل الدخول كمؤثر بدلاً من ذلك."
     },
     "acceptTermsBusiness": "أوافق على <business>شروط الشركات</business> و<platform>شروط المنصة</platform> و<privacy>سياسة الخصوصية</privacy>.",
     "acceptTermsCreator": "أوافق على <creator>شروط صناع المحتوى</creator> و<platform>شروط المنصة</platform> و<privacy>سياسة الخصوصية</privacy>.",
     "socialTermsNotice": "يوافق صناع المحتوى الذين يسجلون الدخول عبر إنستغرام أو تيك توك على <creator>شروط صناع المحتوى</creator> و<platform>شروط المنصة</platform> و<privacy>سياسة الخصوصية</privacy>.",
-    "googleTermsNotice": "توافق الشركات التي تسجل الدخول عبر Google على <business>شروط الشركات</business> و<platform>شروط المنصة</platform> و<privacy>سياسة الخصوصية</privacy>."
+    "googleTermsNotice": "توافق الشركات التي تسجل الدخول عبر Google على <business>شروط الشركات</business> و<platform>شروط المنصة</platform> و<privacy>سياسة الخصوصية</privacy>.",
+    "loginChooseTitle": "تسجيل الدخول إلى InfluenceHub",
+    "loginChooseSubtitle": "اختر نوع الحساب الذي تستخدمه.",
+    "loginAsBusiness": "تسجيل الدخول كشركة",
+    "loginAsBusinessBody": "اعثر على صناع المحتوى وتواصل معهم واحجزهم لعلامتك التجارية.",
+    "loginAsInfluencer": "تسجيل الدخول كمؤثر",
+    "loginAsInfluencerBody": "أدِر ملفك الشخصي والاستفسارات والحملات والأرباح.",
+    "loginBusinessTitle": "دخول الشركات",
+    "loginInfluencerTitle": "دخول المؤثرين",
+    "loginBusinessSubtitle": "مرحباً بعودتك. سجّل الدخول إلى حساب شركتك.",
+    "loginInfluencerSubtitle": "مرحباً بعودتك. سجّل الدخول إلى حساب صانع المحتوى.",
+    "switchToInfluencer": "لست شركة؟ سجّل الدخول كمؤثر",
+    "switchToBusiness": "لست مؤثراً؟ سجّل الدخول كشركة",
+    "chooseAnother": "اختر نوع حساب آخر",
+    "registerFeeNotice": "تُستحق رسوم تسجيل لمرة واحدة بقيمة {total} درهم (شاملة ضريبة القيمة المضافة) بعد إنشاء حسابك."
   },
   "validation": {
     "required": "هذا الحقل مطلوب.",
@@ -453,6 +469,12 @@
       "BUSINESS": "شركة",
       "INFLUENCER": "صانع محتوى",
       "ADMIN": "مشرف"
+    },
+    "registrationFeeStatus": {
+      "NOT_REQUIRED": "غير مطلوبة",
+      "PENDING": "غير مدفوعة",
+      "PAID": "مدفوعة",
+      "WAIVED": "معفاة"
     }
   },
   "search": {
@@ -1083,7 +1105,7 @@
       "grading": "إعدادات التقييم",
       "orders": "الحجوزات",
       "campaigns": "الحملات",
-      "fees": "رسوم التواصل والعمولة",
+      "fees": "الرسوم والعمولة",
       "payments": "المدفوعات",
       "refunds": "المبالغ المستردة",
       "payouts": "مدفوعات صناع المحتوى",
@@ -1167,7 +1189,20 @@
     "zeroRate": "نسبة البحث بدون نتائج",
     "helpfulRate": "نسبة الإفادة",
     "searches": "عمليات البحث",
-    "flagged": "رسائل مُعلَّمة"
+    "flagged": "رسائل مُعلَّمة",
+    "registrationFee": "رسوم التسجيل",
+    "registrationFeeHint": "رسوم لمرة واحدة تدفعها الحسابات الجديدة قبل استخدام المنصة. المبالغ لا تشمل ضريبة القيمة المضافة. تسري التغييرات على التسجيلات الجديدة فقط، ولا تُفرض على الحسابات الحالية.",
+    "registrationFeeBusiness": "حسابات الشركات",
+    "registrationFeeCreator": "حسابات المؤثرين",
+    "chargeFee": "فرض رسوم تسجيل",
+    "feeAmount": "الرسوم (درهم، دون ضريبة القيمة المضافة)",
+    "feeTotalPreview": "يدفع العميل {total} درهم شاملة ضريبة القيمة المضافة",
+    "feeStatus": "رسوم التسجيل",
+    "waiveFee": "إعفاء من الرسوم",
+    "waiveReason": "سبب الإعفاء",
+    "confirmWaive": "إعفاء",
+    "requireFee": "فرض الرسوم",
+    "registrationFeeRevenue": "رسوم التسجيل"
   },
   "pages": {
     "how": {
@@ -1584,7 +1619,9 @@
     "QUOTATION_EXPIRED": "انتهت صلاحية عرض السعر.",
     "DAILY_LIMIT_REACHED": "تم بلوغ الحد اليومي للتواصل.",
     "INSUFFICIENT_PERMISSION": "دورك الإداري لا يسمح بهذا الإجراء.",
-    "ADMIN_2FA_REQUIRED": "أكمل المصادقة الثنائية للمتابعة."
+    "ADMIN_2FA_REQUIRED": "أكمل المصادقة الثنائية للمتابعة.",
+    "REGISTRATION_FEE_REQUIRED": "ادفع رسوم التسجيل لبدء استخدام InfluenceHub.",
+    "REGISTRATION_FEE_NOT_DUE": "لا توجد رسوم تسجيل مستحقة على هذا الحساب."
   },
   "portal": {
     "groups": {
@@ -1602,5 +1639,28 @@
       "finance": "المالية",
       "system": "النظام"
     }
+  },
+  "registration": {
+    "title": "أكمل تسجيلك",
+    "bodyBusiness": "تم إنشاء حساب شركتك. ادفع رسوم التسجيل لمرة واحدة لتبدأ في العثور على صناع المحتوى وحجزهم.",
+    "bodyInfluencer": "تم إنشاء حساب صانع المحتوى الخاص بك. ادفع رسوم التسجيل لمرة واحدة لنشر ملفك الشخصي وتلقي الاستفسارات.",
+    "fee": "رسوم التسجيل",
+    "vat": "ضريبة القيمة المضافة",
+    "total": "الإجمالي",
+    "oneTime": "دفعة واحدة، دون اشتراك.",
+    "payNow": "ادفع {total} درهم",
+    "secure": "ستدفع عبر صفحة دفع آمنة. لا تحتفظ InfluenceHub ببيانات بطاقتك أبداً.",
+    "confirming": "جارٍ تأكيد الدفع…",
+    "confirmingSlow": "يستغرق الأمر وقتاً أطول من المعتاد. حدّث الصفحة بعد دقيقة، ولن يتم خصم المبلغ مرتين.",
+    "paidTitle": "تم استلام الدفعة",
+    "paidBody": "شكراً لك. حسابك مفعّل الآن.",
+    "waivedTitle": "حسابك جاهز",
+    "waivedBody": "لا توجد رسوم تسجيل مستحقة على حسابك.",
+    "continue": "المتابعة إلى لوحة التحكم",
+    "receipt": "عرض الإيصال {number}",
+    "cancelled": "لم تكتمل عملية الدفع. يمكنك المحاولة مرة أخرى.",
+    "signOut": "تسجيل الخروج",
+    "signedInAs": "مسجّل الدخول باسم {email}",
+    "receiptTitle": "إيصال رسوم التسجيل"
   }
 }

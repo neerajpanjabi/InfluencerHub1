@@ -3,11 +3,12 @@ import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { z } from 'zod';
-import { AuthUser, CurrentUser } from '../../common/decorators';
+import { AllowUnpaidRegistration, AuthUser, CurrentUser } from '../../common/decorators';
 import { zbody } from '../../common/pipes/zod.pipe';
 import { PrivacyService } from './privacy.service';
 
 @ApiTags('privacy')
+@AllowUnpaidRegistration()
 @Controller('privacy')
 export class PrivacyController {
   constructor(private readonly svc: PrivacyService) {}

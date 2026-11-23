@@ -22,6 +22,8 @@ export function RegisterForm({ kind }: { kind: 'business' | 'influencer' }) {
   const [error, setError] = useState<string | null>(null);
   const schema = kind === 'business' ? businessRegistrationSchema : influencerRegistrationSchema;
   const cats = useQuery({ queryKey: ['categories'], queryFn: () => api<any[]>('/categories'), enabled: kind === 'business' });
+  const pricing = useQuery({ queryKey: ['registration-pricing'], queryFn: () => api<any>('/registration-fee/pricing') });
+  const regFee = pricing.data?.[kind === 'business' ? 'business' : 'influencer'];
   const { register, handleSubmit, watch, setValue, formState } = useForm<any>({
     resolver: async (values, ctx, opts) => {
       const v = kind === 'business' ? { ...values, categoryIds: values.categoryId ? [values.categoryId] : [] } : values;
@@ -45,7 +47,7 @@ export function RegisterForm({ kind }: { kind: 'business' | 'influencer' }) {
       const body = kind === 'business' ? { ...rest, categoryIds: rest.categoryIds?.length ? rest.categoryIds : [categoryId] } : rest;
       const me = await api(`/auth/register/${kind}`, { body: { ...body, locale } });
       qc.setQueryData(['me'], me);
-      router.replace(kind === 'business' ? '/business/onboarding' : '/influencer/onboarding');
+      router.replace(me.registrationFeeStatus === 'PENDING' ? '/complete-registration' : kind === 'business' ? '/business/onboarding' : '/influencer/onboarding');
     } catch (e2) {
       setError(err(e2));
     }
@@ -132,6 +134,7 @@ export function RegisterForm({ kind }: { kind: 'business' | 'influencer' }) {
         )}
         <Checkbox label={t.rich(kind === 'business' ? 'auth.acceptTermsBusiness' : 'auth.acceptTermsCreator', legalLinks)} {...register('acceptTerms')} />
         {msg('acceptTerms') && <p className="text-xs text-danger">{msg('acceptTerms')}</p>}
+        {regFee?.required && <p className="rounded border border-gold-200 bg-gold-100/50 px-3 py-2 text-xs text-stone-700">{t('auth.registerFeeNotice', { total: regFee.total })}</p>}
         <Button type="submit" size="lg" className="w-full" loading={formState.isSubmitting}>
           {t('auth.registerButton')}
         </Button>

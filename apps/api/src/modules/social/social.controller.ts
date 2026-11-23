@@ -57,7 +57,7 @@ export class SocialController {
       const result = await this.social.handleCallback(platformParam(platform), code, q.state, code.startsWith('sandbox.') ? 'sandbox' : undefined, (req as any).user?.id);
       if (result.purpose === 'LOGIN') {
         const user = await this.prisma.user.findUniqueOrThrow({ where: { id: result.userId } });
-        if (user.status !== 'ACTIVE') return res.redirect(`${web}/en/login?error=account_inactive`);
+        if (user.status !== 'ACTIVE') return res.redirect(`${web}/en/login/influencer?error=account_inactive`);
         await this.auth.createSession(user, res, { ip: req.ip, userAgent: req.headers['user-agent'] });
         return res.redirect(`${web}/${user.locale}${result.isNewUser ? '/influencer/onboarding' : '/influencer'}`);
       }

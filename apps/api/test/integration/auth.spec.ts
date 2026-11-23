@@ -125,6 +125,21 @@ describe('Authentication', () => {
     expect(after.body.code).toBe('TOTP_ALREADY_ENABLED');
   });
 
+  it('checks the account type chosen on the login page, only after the password', async () => {
+    const app = await getApp();
+    const { email } = await newBusiness(app);
+    const c = new Client(app);
+    const wrongPw = await c.post('/auth/login', { email, password: 'nope-nope-nope', as: 'INFLUENCER' }, { csrf: false });
+    expect(wrongPw.status).toBe(401);
+    expect(wrongPw.body.code).toBe('INVALID_CREDENTIALS');
+    const wrongType = await c.post('/auth/login', { email, password: PASSWORD, as: 'INFLUENCER' }, { csrf: false });
+    expect(wrongType.status).toBe(403);
+    expect(wrongType.body.code).toBe('WRONG_ACCOUNT_TYPE_BUSINESS');
+    expect((await c.get('/auth/me')).status).toBe(401);
+    const ok = await c.post('/auth/login', { email, password: PASSWORD, as: 'BUSINESS' }, { csrf: false });
+    expect(ok.status).toBe(200);
+  });
+
   it('records acceptance of the type-specific terms with versions at registration', async () => {
     const app = await getApp();
     const db = await prisma();

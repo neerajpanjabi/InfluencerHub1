@@ -4,11 +4,12 @@ import * as jwt from 'jsonwebtoken';
 import { authenticator } from 'otplib';
 import type { Response, Request } from 'express';
 import { Prisma, User, UserType } from '@influencehub/database';
-import { legalConsentVersion, REQUIRED_LEGAL_DOCUMENTS, type BusinessRegistration, type InfluencerRegistration } from '@influencehub/shared';
+import { legalConsentVersion, registrationFeeFor, REQUIRED_LEGAL_DOCUMENTS, type BusinessRegistration, type InfluencerRegistration } from '@influencehub/shared';
 import { env, isProd } from '../../config/env';
 import { PrismaService } from '../../common/services/prisma.service';
 import { CryptoService } from '../../common/services/crypto.service';
 import { AuditService } from '../../common/services/audit.service';
+import { SettingsService } from '../../common/services/settings.service';
 import { ACCESS_COOKIE, CSRF_COOKIE, REFRESH_COOKIE } from '../../common/guards/auth.guard';
 import { NotificationsService } from '../notifications/notifications.service';
 import { EmailService } from '../notifications/email.service';
@@ -47,7 +48,13 @@ export class AuthService {
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
     private readonly email: EmailService,
+    private readonly settings: SettingsService,
   ) {}
+
+  /** New accounts start PENDING when a registration fee applies to their type. */
+  private async feeStatus(type: 'BUSINESS' | 'INFLUENCER') {
+    return registrationFeeFor(await this.settings.registration(), type) ? ('PENDING' as const) : ('NOT_REQUIRED' as const);
+  }
 
   // ── Registration ───────────────────────────────────────────────
   async registerBusiness(dto: BusinessRegistration, meta: { ip?: string }) {
@@ -61,6 +68,7 @@ export class AuthService {
         passwordHash: await argon2.hash(dto.password, { type: argon2.argon2id }),
         phone: dto.phone,
         type: 'BUSINESS',
+        registrationFeeStatus: await this.feeStatus('BUSINESS'),
         locale: dto.locale,
         roles: { create: { roleId: role.id } },
         preferences: { create: { locale: dto.locale } },
@@ -96,6 +104,7 @@ export class AuthService {
         passwordHash: await argon2.hash(dto.password, { type: argon2.argon2id }),
         phone: dto.phone,
         type: 'INFLUENCER',
+        registrationFeeStatus: await this.feeStatus('INFLUENCER'),
         locale: dto.locale,
         roles: { create: { roleId: role.id } },
         preferences: { create: { locale: dto.locale } },
@@ -134,7 +143,7 @@ export class AuthService {
   }
 
   // ── Login / sessions ───────────────────────────────────────────
-  async login(email: string, password: string, totp: string | undefined, meta: { ip?: string; userAgent?: string }) {
+  async login(email: string, password: string, totp: string | undefined, meta: { ip?: string; userAgent?: string }, expectedType?: 'BUSINESS' | 'INFLUENCER') {
     const user = await this.prisma.user.findUnique({ where: { email: email.toLowerCase() } });
     if (!user || !user.passwordHash || user.status === 'DELETED') {
       await argon2.verify(DUMMY_HASH, password).catch(() => false); // equalise timing
@@ -152,6 +161,10 @@ export class AuthService {
       throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS' });
     }
     if (user.status === 'SUSPENDED') throw new ForbiddenException({ code: 'ACCOUNT_SUSPENDED' });
+    // Chosen on the login page ("log in as business / creator"). Checked only after the password, so it reveals nothing to guessers.
+    if (expectedType && user.type !== expectedType) {
+      throw new ForbiddenException({ code: user.type === 'BUSINESS' ? 'WRONG_ACCOUNT_TYPE_BUSINESS' : user.type === 'INFLUENCER' ? 'WRONG_ACCOUNT_TYPE_INFLUENCER' : 'INVALID_CREDENTIALS' });
+    }
 
     let tfaPassed = false;
     if (user.type === 'ADMIN' && user.twoFactorEnabled) {
@@ -248,7 +261,7 @@ export class AuthService {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
       select: {
-        id: true, email: true, emailVerifiedAt: true, phone: true, phoneVerifiedAt: true, type: true, locale: true, twoFactorEnabled: true, createdAt: true,
+        id: true, email: true, emailVerifiedAt: true, phone: true, phoneVerifiedAt: true, type: true, locale: true, twoFactorEnabled: true, createdAt: true, registrationFeeStatus: true,
         roles: { select: { role: { select: { key: true } } } },
         businessProfile: { select: { id: true, businessName: true, logoUrl: true, onboardingCompleted: true, verificationStatus: true } },
         influencerProfile: { select: { id: true, slug: true, displayName: true, profileImageUrl: true, onboardingCompleted: true, isPublic: true, currentGrade: true } },
@@ -435,6 +448,7 @@ export class AuthService {
         email,
         emailVerifiedAt: new Date(),
         type: 'BUSINESS',
+        registrationFeeStatus: await this.feeStatus('BUSINESS'),
         roles: { create: { roleId: role.id } },
         preferences: { create: {} },
         authAccounts: { create: { provider: 'GOOGLE', providerAccountId: profile.sub } },
@@ -456,6 +470,7 @@ export class AuthService {
       data: {
         email: placeholder,
         type: 'INFLUENCER',
+        registrationFeeStatus: await this.feeStatus('INFLUENCER'),
         roles: { create: { roleId: role.id } },
         preferences: { create: {} },
         authAccounts: { create: { provider, providerAccountId } },

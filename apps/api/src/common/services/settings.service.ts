@@ -4,10 +4,12 @@ import {
   DEFAULT_COMMISSION_CONFIG,
   DEFAULT_CONTACT_SETTINGS,
   DEFAULT_PRICING_CONFIG,
+  DEFAULT_REGISTRATION_SETTINGS,
   DEFAULT_VAT_CONFIG,
   type CommissionConfig,
   type ContactSettings,
   type PricingConfig,
+  type RegistrationFeeSettings,
   type VatConfig,
 } from '@influencehub/shared';
 import { PrismaService } from './prisma.service';
@@ -26,6 +28,7 @@ export interface PlatformGeneralSettings {
 
 const DEFAULTS: Record<string, unknown> = {
   contact: DEFAULT_CONTACT_SETTINGS,
+  registration: DEFAULT_REGISTRATION_SETTINGS,
   commission: DEFAULT_COMMISSION_CONFIG,
   vat: DEFAULT_VAT_CONFIG,
   pricing: DEFAULT_PRICING_CONFIG,
@@ -63,4 +66,5 @@ export class SettingsService {
   vat = () => this.get<VatConfig>('vat');
   pricing = () => this.get<PricingConfig>('pricing');
   platform = () => this.get<PlatformGeneralSettings>('platform');
+  registration = () => this.get<RegistrationFeeSettings>('registration');
 }
