@@ -16,6 +16,8 @@ const schema = z.object({
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().default(30),
   ADMIN_SESSION_TTL_HOURS: z.coerce.number().default(8),
+  /** Admin two-factor authentication. May only be turned off outside production (local testing). */
+  ADMIN_2FA_REQUIRED: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
 
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
@@ -63,6 +65,7 @@ export function env(): Env {
   if (e.APP_ENV === 'production') {
     if (e.SOCIAL_SANDBOX_ENABLED) throw new Error('SOCIAL_SANDBOX_ENABLED must be false in production');
     if (e.PAYMENT_PROVIDER === 'sandbox') throw new Error('Sandbox payment provider cannot be used in production');
+    if (!e.ADMIN_2FA_REQUIRED) throw new Error('ADMIN_2FA_REQUIRED must be true in production');
   }
   cached = e;
   return e;

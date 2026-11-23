@@ -43,7 +43,7 @@ export class AuthController {
   async login(@Body(zbody(loginSchema)) dto: z.infer<typeof loginSchema>, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const { user, tfaPassed } = await this.auth.login(dto.email, dto.password, dto.totp, meta(req), dto.as);
     await this.auth.createSession(user, res, meta(req), tfaPassed);
-    return { ...(await this.auth.me(user.id)), requiresTwoFactorSetup: user.type === 'ADMIN' && !user.twoFactorEnabled };
+    return { ...(await this.auth.me(user.id)), requiresTwoFactorSetup: user.type === 'ADMIN' && !user.twoFactorEnabled && env().ADMIN_2FA_REQUIRED };
   }
 
   @Public()
