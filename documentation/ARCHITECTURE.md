@@ -1,4 +1,4 @@
-# InfluenceHub — Architecture
+# COLLABO — Architecture
 
 > UAE-first influencer marketing marketplace. English + Arabic (RTL). AED. Commercial, secure, auditable.
 

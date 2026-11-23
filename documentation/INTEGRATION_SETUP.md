@@ -1,4 +1,4 @@
-# InfluenceHub — Integration setup
+# COLLABO — Integration setup
 
 Every external integration is implemented behind an adapter with configuration, error states and sandbox/mocks. **None is "live" until tested against the official provider with real credentials and approvals.** Status as of this build:
 

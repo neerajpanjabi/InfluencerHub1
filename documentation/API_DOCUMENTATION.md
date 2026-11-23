@@ -1,4 +1,4 @@
-# InfluenceHub — API documentation
+# COLLABO — API documentation
 
 Base URL: `https://<domain>/api/v1` (browser, via same-origin proxy) or `http://api:4000/api/v1` (internal).
 Interactive OpenAPI/Swagger UI: **`/api/docs`** (non-production environments).

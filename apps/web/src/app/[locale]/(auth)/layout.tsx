@@ -8,9 +8,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <Logo onDark />
         <div>
           <div className="gold-rule mb-6" />
-          <p className="max-w-md font-display text-4xl leading-tight">Where Brands Meet Influence.</p>
+          <p className="max-w-md font-display text-4xl leading-tight">Better brands. Bigger collaborations.</p>
           <p className="mt-4 font-display text-2xl text-gold-400" dir="rtl" lang="ar">
-            حيث تلتقي العلامات التجارية بالتأثير
+            علامات تجارية أفضل. تعاونات أكبر.
           </p>
         </div>
         <p className="text-xs text-ivory/50">United Arab Emirates · AED</p>

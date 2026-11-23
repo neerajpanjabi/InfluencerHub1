@@ -19,7 +19,7 @@ import {
   DEFAULT_VAT_CONFIG,
   DEFAULT_PRICING_CONFIG,
 } from '@influencehub/shared';
-import { seedDemoData } from './demo';
+import { ensureDemoPosts, seedDemoData } from './demo';
 
 const prisma = new PrismaClient();
 
@@ -82,10 +82,10 @@ async function seedSettings() {
     ['vat', DEFAULT_VAT_CONFIG, 'UAE VAT configuration — confirm with tax adviser before go-live'],
     ['pricing', DEFAULT_PRICING_CONFIG, 'Pricing recommendation engine parameters (SAMPLE defaults)'],
     ['platform', {
-      legalName: 'InfluenceHub (legal entity TBC)',
+      legalName: 'COLLABO (legal entity TBC)',
       trn: null,
       address: 'Dubai, United Arab Emirates',
-      supportEmail: 'support@influencehub.example',
+      supportEmail: 'support@collabo.example',
       autoCompleteDaysAfterPublish: 7,
       payoutHoldDays: 7,
       maintenanceMode: false,
@@ -202,6 +202,7 @@ async function main() {
   if (process.env.SEED_DEMO_DATA === 'true') {
     if (process.env.APP_ENV === 'production') throw new Error('Refusing to seed demo data in production');
     await seedDemoData(prisma);
+    await ensureDemoPosts(prisma);
   }
 }
 

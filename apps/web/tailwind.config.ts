@@ -1,6 +1,6 @@
 import type { Config } from 'tailwindcss';
 
-/** InfluenceHub design tokens — deep navy, warm white, champagne gold. */
+/** COLLABO design tokens — deep navy, warm white, champagne gold. */
 export default {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {

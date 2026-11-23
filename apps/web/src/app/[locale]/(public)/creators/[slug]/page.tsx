@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Clock, MapPin, RefreshCcw, Star } from 'lucide-react';
+import { Clock, Heart, MapPin, MessageCircle, RefreshCcw, Share2, Star } from 'lucide-react';
 import { Instagram, Music2 } from '@/components/ui/platform-icons';
 import { serverApi } from '@/lib/server-api';
 import { fmtDate, fmtMoney, fmtNumber, fmtPercent } from '@/lib/format';
@@ -144,6 +144,49 @@ export default async function CreatorProfile({ params }: { params: Promise<{ loc
               )}
             </CardBody>
           </Card>
+
+          {/* Top-performing content (from the official APIs) */}
+          {p.topContent?.length > 0 && (
+            <Card>
+              <CardHeader title={t('profile.topContent')} description={t('profile.topContentHint')} />
+              <CardBody>
+                <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {p.topContent.map((c: any, i: number) => (
+                    <li key={c.id} className="flex min-w-0 flex-col rounded-md border border-stone-200 bg-white p-4">
+                      <div className="flex items-center justify-between gap-2 text-xs text-stone-500">
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          {c.platform === 'INSTAGRAM' ? <Instagram className="h-3.5 w-3.5 shrink-0" /> : <Music2 className="h-3.5 w-3.5 shrink-0" />}
+                          <span className="truncate">{t(`profile.mediaType.${c.mediaType === 'REEL' || c.mediaType === 'TIKTOK_VIDEO' || c.mediaType === 'VIDEO' ? c.mediaType : 'POST'}` as any)}</span>
+                        </span>
+                        <span className="tabular-nums">#{i + 1}</span>
+                      </div>
+                      <p className="mt-2 font-display text-2xl text-navy-900 tabular-nums">{fmtNumber(c.views, locale)}</p>
+                      <p className="text-xs text-stone-500">{t('profile.views')}</p>
+                      {c.timesAverage != null && c.timesAverage >= 1.5 && (
+                        <p className="mt-1 text-xs font-medium text-gold-700">{t('profile.timesAverage', { x: c.timesAverage })}</p>
+                      )}
+                      <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-600 tabular-nums">
+                        {c.likes != null && <div><dt className="sr-only">{t('profile.likes')}</dt><dd className="flex items-center gap-1"><Heart className="h-3 w-3" aria-hidden />{fmtNumber(c.likes, locale)}</dd></div>}
+                        {c.comments != null && <div><dt className="sr-only">{t('profile.comments')}</dt><dd className="flex items-center gap-1"><MessageCircle className="h-3 w-3" aria-hidden />{fmtNumber(c.comments, locale)}</dd></div>}
+                        {c.shares != null && c.shares > 0 && <div><dt className="sr-only">{t('profile.shares')}</dt><dd className="flex items-center gap-1"><Share2 className="h-3 w-3" aria-hidden />{fmtNumber(c.shares, locale)}</dd></div>}
+                      </dl>
+                      {c.caption && <p className="mt-2 line-clamp-2 text-xs text-stone-500">{c.caption}</p>}
+                      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 text-[11px] text-stone-400">
+                        <span>{c.publishedAt ? fmtDate(c.publishedAt, locale) : ''}</span>
+                        {c.isSandbox ? <Badge tone="warning">{t('common.sandboxData')}</Badge> : c.verified ? <Badge tone="success">{t('profile.apiVerified')}</Badge> : <Badge tone="outline">{t('profile.demoData')}</Badge>}
+                      </div>
+                      {c.permalink && (
+                        <a href={c.permalink} target="_blank" rel="noopener noreferrer" className="mt-2 text-xs font-medium text-navy-700 hover:underline">
+                          {c.platform === 'INSTAGRAM' ? t('profile.viewOnInstagram') : t('profile.viewOnTiktok')}
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-3 text-[11px] text-stone-400">{t('profile.topContentSource')}</p>
+              </CardBody>
+            </Card>
+          )}
 
           {/* Performance */}
           <Card>

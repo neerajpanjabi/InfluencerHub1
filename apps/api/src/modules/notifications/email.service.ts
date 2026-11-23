@@ -28,8 +28,9 @@ export class EmailService {
     const dir = row.locale === 'ar' ? 'rtl' : 'ltr';
     const html = `<!doctype html><html dir="${dir}" lang="${row.locale}"><body style="font-family:Arial,sans-serif;background:#f6f5f2;padding:24px;color:#0b1b33">
 <div style="max-width:560px;margin:auto;background:#fff;border-radius:8px;padding:32px;border-top:4px solid #c8a96a">
+<p style="margin:0 0 20px;font-family:Georgia,serif;letter-spacing:.16em;color:#0b1b33;font-size:18px">COLLABO${row.locale === 'ar' ? ' · كولابو' : ''}</p>
 <h2 style="margin:0 0 16px;color:#0b1b33">${escapeHtml(title)}</h2><p style="line-height:1.6">${escapeHtml(body)}</p>
-<p style="color:#8a8f98;font-size:12px;margin-top:32px">InfluenceHub — Where Brands Meet Influence</p></div></body></html>`;
+<p style="color:#8a8f98;font-size:12px;margin-top:32px">${row.locale === 'ar' ? 'كولابو — علامات تجارية أفضل. تعاونات أكبر.' : 'COLLABO — Better brands. Bigger collaborations.'}</p></div></body></html>`;
     try {
       if (this.transport) {
         await this.transport.sendMail({ from: env().EMAIL_FROM, to: row.toAddress, subject: title, text: body, html });

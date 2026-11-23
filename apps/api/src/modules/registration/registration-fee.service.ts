@@ -56,7 +56,7 @@ export class RegistrationFeeService {
     }
     const success = `/${locale}/complete-registration?paid=1`;
     const cancel = `/${locale}/complete-registration?cancelled=1`;
-    const label = locale === 'ar' ? 'رسوم التسجيل في InfluenceHub' : 'InfluenceHub registration fee';
+    const label = locale === 'ar' ? 'رسوم التسجيل في كولابو' : 'COLLABO registration fee';
     const pending = await this.prisma.registrationFee.findFirst({
       where: { userId, status: { in: ['CREATED', 'PENDING'] }, totalAmount: q.total, createdAt: { gt: new Date(Date.now() - 30 * 60_000) } },
       include: { payments: { orderBy: { createdAt: 'desc' }, take: 1 } },

@@ -69,6 +69,34 @@ export class InfluencersService {
         .filter((r) => vis.showStoryViews !== false || r.metricType !== 'AVG_STORY_VIEWS')
         .map((r) => ({ ...r, value: Number(r.value), verificationStatus: acc.status === 'TOKEN_EXPIRED' && r.verificationStatus === 'API_VERIFIED' ? 'EXPIRED' : r.verificationStatus }));
     }
+    // Best-performing posts from the connected accounts (official API data only), so businesses can
+    // see real reach before booking. Stories are excluded: they expire and are not linkable.
+    const topContent: Array<Record<string, unknown>> = [];
+    if (vis.showTopContent !== false) {
+      for (const acc of p.socialAccounts) {
+        const posts = await this.prisma.socialMediaPost.findMany({
+          where: { socialAccountId: acc.id, mediaType: { not: 'STORY' }, views: { not: null } },
+          orderBy: { publishedAt: 'desc' },
+          take: 50,
+          select: { id: true, mediaType: true, caption: true, permalink: true, thumbnailUrl: true, publishedAt: true, views: true, likes: true, comments: true, shares: true, source: true, fetchedAt: true },
+        });
+        if (!posts.length) continue;
+        const avg = posts.reduce((a, x) => a + (x.views ?? 0), 0) / posts.length;
+        for (const x of [...posts].sort((m, n) => (n.views ?? 0) - (m.views ?? 0)).slice(0, 6)) {
+          topContent.push({
+            ...x,
+            caption: x.caption ? x.caption.slice(0, 140) : null,
+            platform: acc.platform,
+            username: acc.username,
+            isSandbox: acc.isSandbox,
+            verified: acc.status === 'CONNECTED' && (x.source === 'INSTAGRAM_API' || x.source === 'TIKTOK_API'),
+            timesAverage: avg > 0 ? Math.round(((x.views ?? 0) / avg) * 10) / 10 : null,
+            sampleSize: posts.length,
+          });
+        }
+      }
+      topContent.sort((m, n) => Number(n.views ?? 0) - Number(m.views ?? 0));
+    }
     let audience: Array<{ key: string; value: number }> = [];
     if (vis.showAudience !== false && p.socialAccounts.length) {
       const aud = await this.prisma.audienceInsight.findMany({ where: { socialAccountId: { in: p.socialAccounts.map((s) => s.id) }, dimension: 'COUNTRY' }, orderBy: { collectedAt: 'desc' }, take: 10 });
@@ -94,6 +122,7 @@ export class InfluencersService {
       gender: vis.showGender === false ? null : gender,
       isPublic,
       metrics,
+      topContent: topContent.slice(0, 9),
       audience,
       performance: score
         ? { score: score.score, grade: score.grade, coverage: score.dataCoverage, computedAt: score.computedAt, components: (score.breakdown as any)?.components ?? [], reason: (score.breakdown as any)?.reason }

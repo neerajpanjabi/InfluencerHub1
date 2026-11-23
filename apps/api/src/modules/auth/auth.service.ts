@@ -264,10 +264,15 @@ export class AuthService {
         id: true, email: true, emailVerifiedAt: true, phone: true, phoneVerifiedAt: true, type: true, locale: true, twoFactorEnabled: true, createdAt: true, registrationFeeStatus: true,
         roles: { select: { role: { select: { key: true } } } },
         businessProfile: { select: { id: true, businessName: true, logoUrl: true, onboardingCompleted: true, verificationStatus: true } },
-        influencerProfile: { select: { id: true, slug: true, displayName: true, profileImageUrl: true, onboardingCompleted: true, isPublic: true, currentGrade: true } },
+        influencerProfile: { select: { id: true, slug: true, displayName: true, profileImageUrl: true, onboardingCompleted: true, isPublic: true, currentGrade: true, _count: { select: { socialAccounts: { where: { status: { in: ['CONNECTED', 'TOKEN_EXPIRED'] } } } } } } },
       },
     });
-    return { ...user, roles: user.roles.map((r) => r.role.key) };
+    const { influencerProfile, ...rest } = user;
+    return {
+      ...rest,
+      roles: user.roles.map((r) => r.role.key),
+      influencerProfile: influencerProfile && (({ _count, ...ip }) => ({ ...ip, connectedAccounts: _count.socialAccounts }))(influencerProfile),
+    };
   }
 
   async setLocale(userId: string, locale: 'en' | 'ar') {
@@ -373,7 +378,7 @@ export class AuthService {
     await this.prisma.user.updateMany({ where: { id: userId, twoFactorSecret: null }, data: { twoFactorSecret: this.crypto.encrypt(authenticator.generateSecret()) } });
     const stored = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { twoFactorSecret: true } });
     const secret = this.crypto.decrypt(stored.twoFactorSecret!);
-    return { secret, otpauthUrl: authenticator.keyuri(user.email, 'InfluenceHub Admin', secret) };
+    return { secret, otpauthUrl: authenticator.keyuri(user.email, 'COLLABO Admin', secret) };
   }
 
   async enableTotp(userId: string, sessionId: string, code: string, res: Response) {

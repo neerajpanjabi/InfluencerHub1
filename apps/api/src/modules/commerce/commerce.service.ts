@@ -207,7 +207,7 @@ export class CommerceService {
       if (prior.businessId !== b.id) throw new ConflictException();
       const pay = prior.payments[0];
       if (prior.status === 'PAID') return { orderId: prior.id, status: prior.status };
-      const r = await this.payments.startCheckout(pay, `InfluenceHub order ${prior.number}`, `/${'en'}/business/orders/${prior.id}`, `/en/business/cart`, b.user.email);
+      const r = await this.payments.startCheckout(pay, `COLLABO order ${prior.number}`, `/${'en'}/business/orders/${prior.id}`, `/en/business/cart`, b.user.email);
       return { orderId: prior.id, ...r };
     }
     const cart = await this.activeCart(b.id);
@@ -291,7 +291,7 @@ export class CommerceService {
       return { order, payment };
     });
     await this.audit.log({ actorId: userId }, 'order.checkout', 'Order', order.id, undefined, { total: order.grandTotal.toString(), lines: priced.lines.length });
-    const r = await this.payments.startCheckout(payment, `InfluenceHub order ${order.number}`, `/en/business/orders/${order.id}`, `/en/business/orders/${order.id}`, b.user.email);
+    const r = await this.payments.startCheckout(payment, `COLLABO order ${order.number}`, `/en/business/orders/${order.id}`, `/en/business/orders/${order.id}`, b.user.email);
     return { orderId: order.id, number: order.number, ...r };
   }
 
@@ -303,7 +303,7 @@ export class CommerceService {
     if (order.status !== 'PENDING_PAYMENT') throw new BadRequestException({ code: 'ORDER_NOT_PAYABLE' });
     const open = order.payments.find((p) => p.status === 'PENDING' || p.status === 'CREATED');
     const payment = open ?? (await this.prisma.payment.create({ data: { purpose: 'ORDER', orderId: order.id, provider: env().PAYMENT_PROVIDER, amount: order.grandTotal, idempotencyKey: `order-${order.id}-retry-${order.payments.length}` } }));
-    return this.payments.startCheckout(payment, `InfluenceHub order ${order.number}`, `/en/business/orders/${order.id}`, `/en/business/orders/${order.id}`, b.user.email);
+    return this.payments.startCheckout(payment, `COLLABO order ${order.number}`, `/en/business/orders/${order.id}`, `/en/business/orders/${order.id}`, b.user.email);
   }
 
   async orders(userId: string) {

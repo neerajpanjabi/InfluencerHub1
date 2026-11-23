@@ -82,7 +82,7 @@ export class SocialController {
     res.type('html').send(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sandbox ${p} authorization</title>
 <style>body{font-family:system-ui;background:#f6f5f2;color:#0b1b33;display:grid;place-items:center;min-height:100vh;margin:0}form{background:#fff;padding:32px;border-radius:8px;max-width:380px;box-shadow:0 8px 30px rgba(11,27,51,.08);border-top:4px solid #c8a96a}
 .b{background:#fff4d6;color:#7a5b12;padding:6px 10px;border-radius:4px;font-size:12px;font-weight:600;display:inline-block}input{width:100%;padding:10px;margin:8px 0 16px;border:1px solid #d6d3cc;border-radius:6px;box-sizing:border-box}button{background:#0b1b33;color:#fff;border:0;padding:12px 16px;border-radius:6px;width:100%;cursor:pointer}</style></head>
-<body><form method="get" action="${escapeHtml(action)}"><span class="b">SANDBOX — simulated ${p} login</span><h2>Authorize InfluenceHub</h2>
+<body><form method="get" action="${escapeHtml(action)}"><span class="b">SANDBOX — simulated ${p} login</span><h2>Authorize COLLABO</h2>
 <p>This simulates the official ${p} consent screen. Data returned is synthetic and labelled “Sandbox”.</p>
 <input type="hidden" name="state" value="${escapeHtml(state ?? '')}"><label>Sandbox username<input name="username" required pattern="[a-z0-9._]{2,30}" value="sandbox.creator"></label>
 <button type="submit" name="sandbox" value="1">Allow access</button></form></body></html>`);

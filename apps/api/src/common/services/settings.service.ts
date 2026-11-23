@@ -32,7 +32,7 @@ const DEFAULTS: Record<string, unknown> = {
   commission: DEFAULT_COMMISSION_CONFIG,
   vat: DEFAULT_VAT_CONFIG,
   pricing: DEFAULT_PRICING_CONFIG,
-  platform: { legalName: 'InfluenceHub', trn: null, address: 'Dubai, UAE', supportEmail: 'support@influencehub.example', autoCompleteDaysAfterPublish: 7, payoutHoldDays: 7, maintenanceMode: false, requireBusinessApproval: false, enabledCountries: ['AE'] },
+  platform: { legalName: 'COLLABO', trn: null, address: 'Dubai, UAE', supportEmail: 'support@collabo.example', autoCompleteDaysAfterPublish: 7, payoutHoldDays: 7, maintenanceMode: false, requireBusinessApproval: false, enabledCountries: ['AE'] },
   ai: { provider: 'rules', maxResults: 20, explain: true, minScore: 0 },
   messaging: { maxMessagesPerMinute: 20, blockContactDetailsBeforeBooking: true, bannedTerms: [] },
 };

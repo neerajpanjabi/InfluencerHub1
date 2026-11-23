@@ -1,4 +1,4 @@
-# InfluenceHub — Security
+# COLLABO — Security
 
 Security is a product requirement. This document maps each control to its implementation and test.
 
@@ -30,7 +30,7 @@ Security is a product requirement. This document maps each control to its implem
 
 ## Privacy & compliance notes (require legal review)
 * UAE PDPL-oriented: consent records (terms, privacy, marketing, social data processing, public profile), export, deletion/anonymisation, data minimisation (only authorised scopes), token revocation on disconnect.
-* **Advertising**: UAE rules may require creator advertiser permits; InfluenceHub collects permit details for review but **verification badges are not legal permits**.
+* **Advertising**: UAE rules may require creator advertiser permits; COLLABO collects permit details for review but **verification badges are not legal permits**.
 * **Medical advertising**: categories flagged `requiresMedicalCompliance` force campaigns into `PENDING_REVIEW` compliance; publication is blocked until an admin approves (health-authority rules, DHA/DOH/MOHAP licensing).
 * **VAT**: 5% standard rate configurable; treatment of commission vs full booking value must be confirmed by a UAE tax adviser.
 * **Payments/escrow**: the platform does not assume regulated custody; settlement must follow the chosen PSP's marketplace product (e.g. connected accounts/split payouts) and licensing advice.

@@ -1,4 +1,4 @@
-# InfluenceHub — Database
+# COLLABO — Database
 
 PostgreSQL 16 · Prisma 6 · schema at `packages/database/prisma/schema.prisma` · migrations in `packages/database/prisma/migrations`.
 

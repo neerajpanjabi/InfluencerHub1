@@ -1,5 +1,5 @@
 /**
- * InfluenceHub worker entrypoint. The domain services live in the API package; this process runs
+ * COLLABO worker entrypoint. The domain services live in the API package; this process runs
  * them without HTTP: BullMQ workers (social-sync, grading, maintenance) + repeatable schedulers.
  * Scale horizontally — jobs are idempotent and schedulers are upserted.
  */

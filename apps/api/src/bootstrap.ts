@@ -28,7 +28,7 @@ export async function createApp(): Promise<NestExpressApplication> {
   if (!isProd()) {
     const doc = SwaggerModule.createDocument(
       app,
-      new DocumentBuilder().setTitle('InfluenceHub API').setDescription('UAE influencer marketplace API (cookie auth + CSRF header; Bearer also accepted)').setVersion('1.0').addCookieAuth('ih_at').addBearerAuth().build(),
+      new DocumentBuilder().setTitle('COLLABO API').setDescription('UAE influencer marketplace API (cookie auth + CSRF header; Bearer also accepted)').setVersion('1.0').addCookieAuth('ih_at').addBearerAuth().build(),
     );
     SwaggerModule.setup('api/docs', app, doc);
   }

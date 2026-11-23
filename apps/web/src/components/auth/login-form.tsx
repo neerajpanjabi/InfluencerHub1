@@ -39,6 +39,8 @@ export function LoginForm({ admin, as }: { admin?: boolean; as?: 'BUSINESS' | 'I
       if (me.type === 'ADMIN' && me.requiresTwoFactorSetup) return router.replace('/admin/login?setup=1');
       if (me.type !== 'ADMIN' && me.registrationFeeStatus === 'PENDING') return router.replace('/complete-registration');
       const next = sp.get('next');
+      // Creators without a connected Instagram/TikTok are asked to connect one before anything else.
+      if (!next && me.type === 'INFLUENCER' && me.influencerProfile?.onboardingCompleted && !me.influencerProfile?.connectedAccounts) return router.replace('/influencer/accounts?welcome=1');
       router.replace(next && next.startsWith('/') && !next.startsWith('//') ? next.replace(/^\/(en|ar)(?=\/|$)/, '') || '/' : portalHome(me.type));
     } catch (e2) {
       if (e2 instanceof ApiError && e2.code === 'TOTP_REQUIRED') setNeedTotp(true);

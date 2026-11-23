@@ -1,4 +1,4 @@
-# InfluenceHub — Deployment
+# COLLABO — Deployment
 
 ## Local development
 ```bash

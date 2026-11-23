@@ -79,6 +79,7 @@ export const influencerProfileUpdateSchema = z.object({
       showGender: z.boolean(),
       showAudience: z.boolean(),
       showStoryViews: z.boolean(),
+      showTopContent: z.boolean(),
       showLanguages: z.boolean(),
     })
     .partial()

@@ -1,5 +1,5 @@
 /**
- * InfluenceHub Performance Grading Engine.
+ * COLLABO Performance Grading Engine.
  *
  * Produces an explainable 0–100 score from *verified-weighted* social metrics.
  * The grade is a PERFORMANCE indicator only. It never implies identity verification,

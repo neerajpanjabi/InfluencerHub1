@@ -13,6 +13,8 @@ import { Card, CardBody, CardHeader } from '@/components/ui/card';
 import { Badge, StatusBadge } from '@/components/ui/badge';
 import { Field, Input, Select } from '@/components/ui/input';
 import { Alert, PageHeader, Skeleton } from '@/components/ui/misc';
+import { Link } from '@/i18n/routing';
+import { useMe } from '@/hooks/use-me';
 import { VerificationPill } from '@/components/marketplace/badges';
 import { useToast } from '@/components/ui/toast';
 
@@ -23,6 +25,7 @@ function Accounts() {
   const toast = useToast();
   const err = useErrorMessage();
   const sp = useSearchParams();
+  const { data: me } = useMe();
   const { data, isLoading } = useQuery({ queryKey: ['social-accounts'], queryFn: () => api<any>('/social/accounts') });
   const [manual, setManual] = useState({ socialAccountId: '', metricType: 'AVG_STORY_VIEWS', value: '', sampleSize: '' });
   useEffect(() => {
@@ -42,7 +45,24 @@ function Accounts() {
   const prov = Object.fromEntries(data.providers.map((p: any) => [p.platform, p]));
   return (
     <div className="max-w-4xl space-y-6">
-      <PageHeader title={t('influencer.accounts.title')} description={t('influencer.accounts.subtitle')} />
+      <PageHeader
+        title={t('influencer.accounts.title')}
+        description={t('influencer.accounts.subtitle')}
+        actions={me?.influencerProfile?.slug && data.accounts.length > 0 ? <Link href={`/creators/${me.influencerProfile.slug}`} className="text-sm font-medium text-navy-700 hover:underline">{t('influencer.accounts.previewProfile')}</Link> : undefined}
+      />
+      {data.accounts.length === 0 && (
+        <div className="rounded-lg border border-gold-200 bg-gold-100/40 p-5">
+          <h2 className="font-display text-xl text-navy-900">{t('influencer.accounts.welcomeTitle')}</h2>
+          <p className="mt-1 text-sm text-stone-600">{t('influencer.accounts.welcomeBody')}</p>
+          <ul className="mt-3 grid gap-1 text-sm text-stone-700 sm:grid-cols-2">
+            {(['welcomeFollowers', 'welcomeReels', 'welcomeEngagement', 'welcomeAudience'] as const).map((k) => (
+              <li key={k} className="flex gap-2"><span aria-hidden className="text-gold-600">•</span>{t(`influencer.accounts.${k}`)}</li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs text-stone-500">{t('influencer.accounts.welcomePrivacy')}</p>
+          {sp.get('welcome') && <Link href="/influencer" className="mt-3 inline-block text-sm text-navy-700 hover:underline">{t('influencer.accounts.skipForNow')}</Link>}
+        </div>
+      )}
       <Alert>{t('influencer.accounts.eligibility')}</Alert>
       <div className="grid gap-3 sm:grid-cols-2">
         {(['INSTAGRAM', 'TIKTOK'] as const).map((p) => {

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
   return {
-    title: { default: t('title'), template: `%s · InfluenceHub` },
+    title: { default: t('title'), template: `%s · COLLABO` },
     description: t('description'),
     alternates: { languages: { en: '/en', ar: '/ar' } },
     icons: { icon: '/favicon.svg' },

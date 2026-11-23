@@ -1,4 +1,4 @@
-# InfluenceHub — Development roadmap & checklist
+# COLLABO — Development roadmap & checklist
 
 Legend: ✅ implemented **and covered by passing automated tests** · 🟢 implemented, verified manually / by build · 🟡 implemented, needs external credentials/approval to go live · ⬜ not started / future
 

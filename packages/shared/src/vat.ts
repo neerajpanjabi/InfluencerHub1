@@ -5,7 +5,7 @@ export type TaxTreatment = 'STANDARD' | 'ZERO_RATED' | 'EXEMPT' | 'OUT_OF_SCOPE'
 export interface VatConfig {
   /** UAE standard rate is 5% at time of writing. Configurable by Finance Admin. */
   standardRate: number;
-  /** Whether listed prices already include VAT. InfluenceHub lists prices exclusive of VAT. */
+  /** Whether listed prices already include VAT. COLLABO lists prices exclusive of VAT. */
   pricesIncludeVat: boolean;
   /** Whether the platform is VAT registered (TRN on file). If false, no VAT is charged. */
   platformVatRegistered: boolean;

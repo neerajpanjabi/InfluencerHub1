@@ -2,7 +2,7 @@
   "name": "influencehub",
   "private": true,
   "version": "0.1.0",
-  "description": "InfluenceHub \u2014 UAE influencer marketing marketplace",
+  "description": "COLLABO \u2014 UAE influencer marketing marketplace",
   "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=20"

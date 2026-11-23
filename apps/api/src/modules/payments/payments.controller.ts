@@ -36,7 +36,7 @@ export class PaymentsController {
     res.type('html').send(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sandbox checkout</title>
 <style>body{font-family:system-ui;background:#f6f5f2;color:#0b1b33;display:grid;place-items:center;min-height:100vh;margin:0}.c{background:#fff;padding:32px;border-radius:8px;width:360px;box-shadow:0 8px 30px rgba(11,27,51,.08);border-top:4px solid #c8a96a}
 .b{background:#fff4d6;color:#7a5b12;padding:6px 10px;border-radius:4px;font-size:12px;font-weight:600}.amt{font-size:32px;font-weight:700;margin:16px 0}button{width:100%;padding:12px;border-radius:6px;border:0;margin-top:8px;cursor:pointer;font-size:15px}.ok{background:#0b1b33;color:#fff}.no{background:#eee;color:#333}</style></head>
-<body><div class="c"><span class="b">SANDBOX — no real money moves</span><h2>InfluenceHub test checkout</h2><div class="amt">AED ${escapeHtml(p.amount.toString())}</div>
+<body><div class="c"><span class="b">SANDBOX — no real money moves</span><h2>COLLABO test checkout</h2><div class="amt">AED ${escapeHtml(p.amount.toString())}</div>
 <form method="post" action="${escapeHtml(action)}"><button class="ok" name="outcome" value="succeeded">Pay (test card 4242)</button><button class="no" name="outcome" value="failed">Simulate failure</button></form></div></body></html>`);
   }
 

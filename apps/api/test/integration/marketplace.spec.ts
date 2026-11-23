@@ -233,4 +233,26 @@ describe('Marketplace end-to-end (sandbox providers)', () => {
     const ar = await biz.c.post('/ai/recommendations', { query: 'أطباء جلدية في دبي', locale: 'ar' });
     expect(ar.body.understood.emirates).toContain('DUBAI');
   });
+
+  it('shows businesses a creator\'s top-performing content from connected accounts, labelled by source', async () => {
+    const app = await getApp();
+    const inf = await newInfluencer(app);
+    const me = await inf.c.get('/auth/me');
+    expect(me.body.influencerProfile.connectedAccounts).toBe(1);
+    const { c: biz } = await newBusiness(app);
+    const prof = await biz.get(`/influencers/${me.body.influencerProfile.slug}`);
+    expect(prof.status).toBe(200);
+    const top = prof.body.topContent as any[];
+    expect(top.length).toBeGreaterThan(0);
+    expect(top.length).toBeLessThanOrEqual(9);
+    for (let i = 1; i < top.length; i++) expect(top[i - 1].views).toBeGreaterThanOrEqual(top[i].views);
+    expect(top.every((x) => x.mediaType !== 'STORY')).toBe(true);
+    // Sandbox data is never presented as API-verified.
+    expect(top[0]).toMatchObject({ platform: 'INSTAGRAM', isSandbox: true, verified: false });
+    expect(top[0].timesAverage).toBeGreaterThanOrEqual(1);
+
+    // Creators can hide it.
+    await inf.c.patch('/influencers/me/profile', { visibility: { showTopContent: false } });
+    expect((await biz.get(`/influencers/${me.body.influencerProfile.slug}`)).body.topContent).toEqual([]);
+  });
 });

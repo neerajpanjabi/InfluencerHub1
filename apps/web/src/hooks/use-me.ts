@@ -15,7 +15,7 @@ export interface Me {
   twoFactorPassed?: boolean;
   registrationFeeStatus?: 'NOT_REQUIRED' | 'PENDING' | 'PAID' | 'WAIVED';
   businessProfile: { id: string; businessName: string; logoUrl: string | null; onboardingCompleted: boolean; verificationStatus: string } | null;
-  influencerProfile: { id: string; slug: string; displayName: string; profileImageUrl: string | null; onboardingCompleted: boolean; isPublic: boolean; currentGrade: string } | null;
+  influencerProfile: { id: string; slug: string; displayName: string; profileImageUrl: string | null; onboardingCompleted: boolean; isPublic: boolean; currentGrade: string; connectedAccounts?: number } | null;
 }
 
 export function useMe() {

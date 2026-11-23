@@ -78,6 +78,7 @@ test('creator journey: register → profile → sandbox Instagram connect → ra
   await page.getByRole('switch', { name: /Public profile/ }).click();
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page).toHaveURL(/\/influencer\/accounts/);
+  await expect(page.getByRole('heading', { name: 'Connect Instagram, TikTok or both' })).toBeVisible();
 
   await page.getByRole('button', { name: /Sandbox connect/ }).first().click();
   await expect(page.getByText('SANDBOX — simulated INSTAGRAM login')).toBeVisible();
@@ -85,6 +86,8 @@ test('creator journey: register → profile → sandbox Instagram connect → ra
   await page.getByRole('button', { name: 'Allow access' }).click();
   await expect(page).toHaveURL(/connected=instagram/);
   await expect(page.getByText('API verified').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Connect Instagram, TikTok or both' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Preview what businesses see' })).toBeVisible();
 
   await page.goto('/en/influencer/rate-cards');
   await page.getByRole('button', { name: 'Add service' }).click();
@@ -98,7 +101,7 @@ test('login asks for the account type first and checks it', async ({ page }) => 
   await page.goto('/en');
   await page.getByRole('link', { name: 'Log in' }).first().click();
   await expect(page).toHaveURL(/\/en\/login$/);
-  await expect(page.getByRole('heading', { name: 'Log in to InfluenceHub' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Log in to COLLABO' })).toBeVisible();
 
   await page.getByRole('link', { name: /Log in as a business/ }).click();
   await expect(page).toHaveURL(/\/en\/login\/business/);

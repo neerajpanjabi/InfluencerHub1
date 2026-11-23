@@ -1,11 +1,11 @@
 {
   "meta": {
-    "title": "InfluenceHub — Where Brands Meet Influence",
+    "title": "COLLABO — Better brands. Bigger collaborations.",
     "description": "Discover, connect and book verified UAE influencers. The smarter way to collaborate with creators."
   },
   "common": {
-    "brand": "InfluenceHub",
-    "tagline": "Where Brands Meet Influence",
+    "brand": "COLLABO",
+    "tagline": "Better brands. Bigger collaborations.",
     "positioning": "The smarter way to discover, connect and collaborate with influencers.",
     "aed": "AED",
     "loading": "Loading…",
@@ -95,7 +95,7 @@
     "creatorTerms": "Creator Terms"
   },
   "home": {
-    "heroTitle": "Where brands meet influence.",
+    "heroTitle": "Better brands. Bigger collaborations.",
     "heroSubtitle": "Discover verified UAE creators, compare transparent rates and book campaigns with the confidence of an e-commerce checkout.",
     "searchPlaceholder": "Search creators, niches or services…",
     "industry": "Industry",
@@ -117,7 +117,7 @@
     "trendingTitle": "High-engagement creators",
     "popularServicesTitle": "Popular services",
     "offers": "{count, plural, one {# offer} other {# offers}}",
-    "howTitle": "How InfluenceHub works",
+    "howTitle": "How COLLABO works",
     "how1Title": "Discover",
     "how1Body": "Search and filter UAE creators by industry, platform, emirate, audience and verified performance.",
     "how2Title": "Connect",
@@ -191,11 +191,11 @@
       },
       {
         "q": "How are payments handled?",
-        "a": "Payments are processed by a licensed payment provider. InfluenceHub records each booking, commission, VAT and creator payout separately on an immutable ledger."
+        "a": "Payments are processed by a licensed payment provider. COLLABO records each booking, commission, VAT and creator payout separately on an immutable ledger."
       },
       {
         "q": "Do creators need a UAE advertiser permit?",
-        "a": "UAE rules may require creators to hold an advertiser permit for paid content. Creators can add permit details for review, but InfluenceHub's verification badges are not a legal permit."
+        "a": "UAE rules may require creators to hold an advertiser permit for paid content. Creators can add permit details for review, but COLLABO's verification badges are not a legal permit."
       },
       {
         "q": "Can I get a refund?",
@@ -212,14 +212,14 @@
     "totpHint": "Enter the 6-digit code from your authenticator app.",
     "forgot": "Forgot password?",
     "loginButton": "Log in",
-    "noAccount": "New to InfluenceHub?",
+    "noAccount": "New to COLLABO?",
     "createAccount": "Create an account",
     "or": "or",
     "continueGoogle": "Continue with Google",
     "continueInstagram": "Continue with Instagram",
     "continueTiktok": "Continue with TikTok",
     "sandboxLogin": "Sandbox login (development)",
-    "registerTitle": "Join InfluenceHub",
+    "registerTitle": "Join COLLABO",
     "registerSubtitle": "Choose how you'll use the platform.",
     "asBusiness": "I'm a business",
     "asBusinessBody": "Discover and book creators for your brand.",
@@ -276,7 +276,7 @@
     "acceptTermsCreator": "I agree to the <creator>Creator Terms</creator>, <platform>Platform Terms</platform> and <privacy>Privacy Policy</privacy>.",
     "socialTermsNotice": "Creators signing in with Instagram or TikTok agree to the <creator>Creator Terms</creator>, <platform>Platform Terms</platform> and <privacy>Privacy Policy</privacy>.",
     "googleTermsNotice": "Businesses signing in with Google agree to the <business>Business Terms</business>, <platform>Platform Terms</platform> and <privacy>Privacy Policy</privacy>.",
-    "loginChooseTitle": "Log in to InfluenceHub",
+    "loginChooseTitle": "Log in to COLLABO",
     "loginChooseSubtitle": "Choose the type of account you use.",
     "loginAsBusiness": "Log in as a business",
     "loginAsBusinessBody": "Find, contact and book creators for your brand.",
@@ -568,7 +568,25 @@
     "paymentFailed": "Payment did not complete.",
     "languages": "Languages",
     "location": "Location",
-    "specialities": "Specialities"
+    "specialities": "Specialities",
+    "topContent": "Top-performing content",
+    "topContentHint": "Their most-viewed recent reels and videos, fetched from the official Instagram and TikTok APIs.",
+    "topContentSource": "Views, likes and comments come from the platform at the last sync. “× average” compares a post with this creator’s own recent average.",
+    "mediaType": {
+      "REEL": "Reel",
+      "TIKTOK_VIDEO": "TikTok video",
+      "VIDEO": "Video",
+      "POST": "Post"
+    },
+    "views": "views",
+    "timesAverage": "{x}× their average",
+    "likes": "Likes",
+    "comments": "Comments",
+    "shares": "Shares",
+    "apiVerified": "API verified",
+    "demoData": "Demo data",
+    "viewOnInstagram": "View on Instagram",
+    "viewOnTiktok": "View on TikTok"
   },
   "ai": {
     "title": "AI discovery",
@@ -774,11 +792,20 @@
       "errors": {
         "oauth_state_invalid": "The connection link expired. Please try again.",
         "oauth_session_mismatch": "Please complete the connection in the same logged-in session.",
-        "social_account_linked_elsewhere": "This account is already linked to another InfluenceHub creator.",
+        "social_account_linked_elsewhere": "This account is already linked to another COLLABO creator.",
         "oauth_denied": "Connection was cancelled.",
         "oauth_failed": "Connection failed. Please try again.",
         "provider_not_configured": "This provider is not configured yet."
-      }
+      },
+      "previewProfile": "Preview what businesses see",
+      "welcomeTitle": "Connect Instagram, TikTok or both",
+      "welcomeBody": "Businesses choose creators by their real reach. Connect the accounts you want to promote. You sign in on Instagram or TikTok itself, and we read your statistics through their official APIs.",
+      "welcomeFollowers": "Followers and posts",
+      "welcomeReels": "Views on your best-performing reels and videos",
+      "welcomeEngagement": "Likes, comments and engagement rate",
+      "welcomeAudience": "Audience countries (where the platform provides them)",
+      "welcomePrivacy": "We never see or store your password, and we never post on your behalf. You can disconnect at any time.",
+      "skipForNow": "Skip for now"
     },
     "analytics": {
       "title": "Social analytics",
@@ -905,7 +932,8 @@
       "audienceLocations": "Audience locations (comma separated country codes)",
       "photo": "Profile photo",
       "viewPublic": "View public profile",
-      "onboardingTitle": "Set up your creator profile"
+      "onboardingTitle": "Set up your creator profile",
+      "showTopContent": "Show top-performing content"
     }
   },
   "campaign": {
@@ -964,7 +992,7 @@
     "markAllRead": "Mark all as read",
     "empty": "You're all caught up.",
     "WELCOME": {
-      "title": "Welcome to InfluenceHub",
+      "title": "Welcome to COLLABO",
       "body": "Your account is ready."
     },
     "EMAIL_VERIFY": {
@@ -1206,7 +1234,7 @@
   },
   "pages": {
     "how": {
-      "title": "How InfluenceHub works",
+      "title": "How COLLABO works",
       "intro": "A marketplace built around transparency: verified data, clear prices and accountable campaigns."
     },
     "business": {
@@ -1241,12 +1269,12 @@
       "contactNote": "Current fee shown before payment, incl. VAT. Booking a service also unlocks messaging.",
       "commission": "Booking commission",
       "commissionValue": "Percentage of booking value",
-      "commissionNote": "Configured by InfluenceHub; shown at checkout. Creators see their net earnings before accepting.",
+      "commissionNote": "Configured by COLLABO; shown at checkout. Creators see their net earnings before accepting.",
       "vat": "Prices are in AED and exclusive of 5% VAT unless stated."
     },
     "about": {
-      "title": "About InfluenceHub",
-      "body": "InfluenceHub is a UAE-first influencer marketplace that brings e-commerce clarity to creator collaborations. We connect brands with creators across all seven emirates, in English and Arabic, built on official platform integrations and an auditable financial core."
+      "title": "About COLLABO",
+      "body": "COLLABO is a UAE-first influencer marketplace that brings e-commerce clarity to creator collaborations. We connect brands with creators across all seven emirates, in English and Arabic, built on official platform integrations and an auditable financial core."
     },
     "contact": {
       "title": "Contact us",
@@ -1260,7 +1288,7 @@
       "sections": [
         {
           "h": "1. The service",
-          "p": "InfluenceHub provides a marketplace where businesses discover, contact and book creators for marketing services in the United Arab Emirates."
+          "p": "COLLABO provides a marketplace where businesses discover, contact and book creators for marketing services in the United Arab Emirates."
         },
         {
           "h": "2. Accounts",
@@ -1280,7 +1308,7 @@
         },
         {
           "h": "6. Disputes and refunds",
-          "p": "Disputes are reviewed by InfluenceHub. Refunds are handled according to the applicable policy and booking terms."
+          "p": "Disputes are reviewed by COLLABO. Refunds are handled according to the applicable policy and booking terms."
         }
       ]
     },
@@ -1317,17 +1345,17 @@
       "related": "Related documents",
       "print": "Print",
       "appliesTo": "Applies to",
-      "appliesBusiness": "Businesses that browse, contact and book creators on InfluenceHub.",
-      "appliesCreator": "Influencers and content creators who list services on InfluenceHub.",
-      "appliesAll": "Everyone who uses InfluenceHub.",
+      "appliesBusiness": "Businesses that browse, contact and book creators on COLLABO.",
+      "appliesCreator": "Influencers and content creators who list services on COLLABO.",
+      "appliesAll": "Everyone who uses COLLABO.",
       "acceptedTitle": "Legal agreements",
-      "acceptedBody": "Documents you have accepted on InfluenceHub.",
+      "acceptedBody": "Documents you have accepted on COLLABO.",
       "acceptedOn": "Accepted {date}",
       "notAccepted": "Not yet accepted"
     },
     "businessTerms": {
       "title": "Business Terms",
-      "intro": "These Business Terms apply when you use InfluenceHub as a business to discover, contact and book influencers and content creators (\"creators\"). They apply together with the Platform Terms and Privacy Policy. If they conflict, these Business Terms apply to your business use.",
+      "intro": "These Business Terms apply when you use COLLABO as a business to discover, contact and book influencers and content creators (\"creators\"). They apply together with the Platform Terms and Privacy Policy. If they conflict, these Business Terms apply to your business use.",
       "sections": [
         {
           "h": "Your account",
@@ -1368,7 +1396,7 @@
         {
           "h": "Payment",
           "p": [
-            "Payments are processed by a licensed payment provider. InfluenceHub does not store your full card details. The full amount is collected at checkout before the creator starts work.",
+            "Payments are processed by a licensed payment provider. COLLABO does not store your full card details. The full amount is collected at checkout before the creator starts work.",
             "Payment is held and released to the creator according to the payout rules for creators, after the campaign is completed and any dispute is resolved."
           ]
         },
@@ -1411,14 +1439,14 @@
         {
           "h": "Disputes",
           "p": [
-            "If something goes wrong, raise a dispute from the campaign page with details and evidence. InfluenceHub will review both sides and may decide on a refund, a partial refund or release of payment to the creator.",
+            "If something goes wrong, raise a dispute from the campaign page with details and evidence. COLLABO will review both sides and may decide on a refund, a partial refund or release of payment to the creator.",
             "Our decision on a dispute governs how funds held on the platform are handled. It does not take away any rights you have under the law."
           ]
         },
         {
           "h": "Dealing with creators off the platform",
           "p": [
-            "For bookings with creators you found on InfluenceHub, use the platform to agree and pay for services, for at least 12 months after first contact. Arranging payment outside the platform to avoid fees may lead to suspension.",
+            "For bookings with creators you found on COLLABO, use the platform to agree and pay for services, for at least 12 months after first contact. Arranging payment outside the platform to avoid fees may lead to suspension.",
             "Contact details shared before a booking are restricted to protect both parties."
           ]
         },
@@ -1438,8 +1466,8 @@
         {
           "h": "Our role and liability",
           "p": [
-            "InfluenceHub provides the marketplace. We are not the creator of campaign content and we do not guarantee reach, views, engagement, sales or other results.",
-            "To the extent the law allows, our total liability to you is limited to the fees you paid to InfluenceHub (contact fees and service fees, not amounts passed to creators) in the 12 months before the claim. Nothing in these terms limits liability that cannot be limited by law."
+            "COLLABO provides the marketplace. We are not the creator of campaign content and we do not guarantee reach, views, engagement, sales or other results.",
+            "To the extent the law allows, our total liability to you is limited to the fees you paid to COLLABO (contact fees and service fees, not amounts passed to creators) in the 12 months before the claim. Nothing in these terms limits liability that cannot be limited by law."
           ]
         },
         {
@@ -1460,7 +1488,7 @@
     },
     "creatorTerms": {
       "title": "Creator Terms",
-      "intro": "These Creator Terms apply when you use InfluenceHub as an influencer or content creator to list services, receive enquiries and complete paid campaigns for businesses. They apply together with the Platform Terms and Privacy Policy. If they conflict, these Creator Terms apply to your creator use.",
+      "intro": "These Creator Terms apply when you use COLLABO as an influencer or content creator to list services, receive enquiries and complete paid campaigns for businesses. They apply together with the Platform Terms and Privacy Policy. If they conflict, these Creator Terms apply to your creator use.",
       "sections": [
         {
           "h": "Your account",
@@ -1472,7 +1500,7 @@
         {
           "h": "Connecting social media accounts",
           "p": [
-            "You connect Instagram and TikTok through their official login. You never share your social media passwords with InfluenceHub.",
+            "You connect Instagram and TikTok through their official login. You never share your social media passwords with COLLABO.",
             "By connecting an account you allow us to retrieve the data you authorise (such as followers, media and insights) to build your profile, statistics and grade. You can disconnect at any time; we then stop retrieving data and delete our access tokens, while keeping historical records."
           ]
         },
@@ -1495,7 +1523,7 @@
           "h": "Advertiser permit and legal compliance",
           "p": [
             "You are responsible for holding any licence or advertiser permit you need under UAE law to publish paid content, and for following UAE media content standards and advertising rules.",
-            "Clearly disclose every paid or sponsored post (for example \"#ad\" or \"إعلان\"). Verification badges on InfluenceHub are not a legal permit."
+            "Clearly disclose every paid or sponsored post (for example \"#ad\" or \"إعلان\"). Verification badges on COLLABO are not a legal permit."
           ]
         },
         {
@@ -1522,7 +1550,7 @@
         {
           "h": "Commission, earnings and payouts",
           "p": [
-            "InfluenceHub keeps a commission on each booking. The rate and your net earnings are shown before you accept work.",
+            "COLLABO keeps a commission on each booking. The rate and your net earnings are shown before you accept work.",
             "Earnings become available after the campaign is completed, plus a short holding period shown in Earnings, and once any dispute is resolved. Payouts are made in AED to the bank account you have verified.",
             "You are responsible for your own taxes, including VAT registration if your income requires it."
           ]
@@ -1538,13 +1566,13 @@
           "p": [
             "You keep ownership of your content. You give the business the usage rights described in the booked service or quotation. Any other use needs your written agreement.",
             "You confirm you have the rights to everything in your content, including music, images, locations and people who appear in it.",
-            "You allow InfluenceHub to show your profile, public statistics and sample content to promote your services on the platform."
+            "You allow COLLABO to show your profile, public statistics and sample content to promote your services on the platform."
           ]
         },
         {
           "h": "Dealing with businesses off the platform",
           "p": [
-            "For businesses you met on InfluenceHub, agree and take payment through the platform for at least 12 months after first contact. Taking payment outside the platform to avoid commission may lead to suspension.",
+            "For businesses you met on COLLABO, agree and take payment through the platform for at least 12 months after first contact. Taking payment outside the platform to avoid commission may lead to suspension.",
             "Contact details shared before a booking are restricted to protect both parties."
           ]
         },
@@ -1570,7 +1598,7 @@
         {
           "h": "Our role and liability",
           "p": [
-            "InfluenceHub provides the marketplace and payment flow. We do not guarantee a number of enquiries, bookings or earnings.",
+            "COLLABO provides the marketplace and payment flow. We do not guarantee a number of enquiries, bookings or earnings.",
             "To the extent the law allows, our total liability to you is limited to the commission we earned from your bookings in the 12 months before the claim. Nothing in these terms limits liability that cannot be limited by law."
           ]
         },
@@ -1592,7 +1620,7 @@
     }
   },
   "footer": {
-    "rights": "© {year} InfluenceHub. All rights reserved.",
+    "rights": "© {year} COLLABO. All rights reserved.",
     "madeIn": "Built for the United Arab Emirates.",
     "company": "Company",
     "marketplace": "Marketplace",
@@ -1620,7 +1648,7 @@
     "DAILY_LIMIT_REACHED": "Daily contact limit reached.",
     "INSUFFICIENT_PERMISSION": "Your admin role does not allow this action.",
     "ADMIN_2FA_REQUIRED": "Complete two-factor authentication to continue.",
-    "REGISTRATION_FEE_REQUIRED": "Pay the registration fee to start using InfluenceHub.",
+    "REGISTRATION_FEE_REQUIRED": "Pay the registration fee to start using COLLABO.",
     "REGISTRATION_FEE_NOT_DUE": "No registration fee is due on this account."
   },
   "portal": {
@@ -1649,7 +1677,7 @@
     "total": "Total",
     "oneTime": "One-time payment. No subscription.",
     "payNow": "Pay AED {total}",
-    "secure": "You will pay on a secure checkout page. InfluenceHub never stores your card details.",
+    "secure": "You will pay on a secure checkout page. COLLABO never stores your card details.",
     "confirming": "Confirming your payment…",
     "confirmingSlow": "This is taking longer than usual. Refresh the page in a minute; you will not be charged twice.",
     "paidTitle": "Payment received",

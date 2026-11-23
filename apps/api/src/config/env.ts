@@ -37,7 +37,7 @@ const schema = z.object({
   LLM_MODEL: z.string().default('claude-opus-5-5'),
 
   SMTP_URL: z.string().optional(),
-  EMAIL_FROM: z.string().default('InfluenceHub <no-reply@influencehub.local>'),
+  EMAIL_FROM: z.string().default('COLLABO <no-reply@collabo.local>'),
   SMS_PROVIDER: z.enum(['console', 'none']).default('console'),
 
   STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),

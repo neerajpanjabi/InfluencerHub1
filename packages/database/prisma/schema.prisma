@@ -1,4 +1,4 @@
-// InfluenceHub — PostgreSQL schema (Prisma)
+// COLLABO — PostgreSQL schema (Prisma)
 // Conventions:
 //  * UUID primary keys, UTC timestamps (timestamptz), snake_case table names.
 //  * Money: Decimal(14,2) + ISO currency (AED default). Never floats.

@@ -106,7 +106,7 @@ export function CompleteRegistration() {
         </div>
       ) : (
         <div>
-          <span className="eyebrow">InfluenceHub</span>
+          <span className="eyebrow">COLLABO</span>
           <h1 className="mt-2 font-display text-3xl text-navy-900">{t('title')}</h1>
           <p className="mt-2 text-sm text-stone-500">{d.userType === 'BUSINESS' ? t('bodyBusiness') : t('bodyInfluencer')}</p>
           {sp.get('cancelled') === '1' && !confirming && (

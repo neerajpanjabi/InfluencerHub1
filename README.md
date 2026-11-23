@@ -1,6 +1,6 @@
-# InfluenceHub
+# COLLABO · كولابو
 
-**Where Brands Meet Influence.** — a UAE-first influencer marketing marketplace (English + Arabic/RTL, AED).
+**Better brands. Bigger collaborations.** — a UAE-first influencer marketing marketplace (English + Arabic/RTL, AED).
 
 Businesses discover verified creators, unlock direct contact, request quotations and buy influencer services through a multi-creator cart and checkout; creators connect Instagram/TikTok through official logins, get an explainable performance grade, publish rate cards and manage campaigns, earnings and payouts; administrators run verification, pricing, grading, finance, moderation and compliance.
 
@@ -47,6 +47,7 @@ pnpm --filter @influencehub/web test:e2e         # Playwright E2E against runnin
 * [INTEGRATION_SETUP.md](documentation/INTEGRATION_SETUP.md) — Instagram, TikTok, Google, payments, AI: status and approvals needed
 * [DEPLOYMENT.md](documentation/DEPLOYMENT.md) — environments, Docker, CI/CD, monitoring, backups
 * [DEVELOPMENT_ROADMAP.md](documentation/DEVELOPMENT_ROADMAP.md) — phase checklist and remaining owner inputs
+* [BRAND.md](documentation/BRAND.md) — COLLABO name, logo, colours, type and voice
 
 ## Important limitations
 * Instagram, TikTok, Google, Stripe and Anthropic adapters are implemented against the official APIs but are **not live** until credentials and platform approvals are in place and tested.

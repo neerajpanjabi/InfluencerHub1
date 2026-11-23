@@ -30,7 +30,7 @@ export function CreatorProfileForm({ onSaved }: { onSaved?: () => void }) {
         displayName: p.displayName, displayNameAr: p.displayNameAr ?? '', bio: p.bio ?? '', bioAr: p.bioAr ?? '', emirate: p.emirate ?? 'DUBAI', city: p.city ?? '', gender: p.gender,
         languages: p.languages, specialities: p.specialities.join(', '), contentNiches: p.contentNiches.join(', '), audienceLocations: p.audienceLocations.join(', '),
         categoryIds: p.categories.sort((a: any, b: any) => Number(b.isPrimary) - Number(a.isPrimary)).map((c: any) => c.categoryId), isPublic: p.isPublic, acceptingBookings: p.acceptingBookings,
-        visibility: { showCity: true, showGender: true, showAudience: true, showStoryViews: true, showLanguages: true, ...(p.visibility ?? {}) },
+        visibility: { showCity: true, showGender: true, showAudience: true, showStoryViews: true, showTopContent: true, showLanguages: true, ...(p.visibility ?? {}) },
       });
   }, [p]);
   if (!p || !f) return <Skeleton className="h-96" />;
@@ -98,7 +98,7 @@ export function CreatorProfileForm({ onSaved }: { onSaved?: () => void }) {
         <CardBody className="space-y-3">
           <Switch label={<span><strong>{t('influencer.profile.public')}</strong><span className="block text-xs text-stone-500">{t('influencer.profile.publicHint')}</span></span>} checked={f.isPublic} onChange={(v) => setF({ ...f, isPublic: v })} />
           <Switch label={t('influencer.availability.accepting')} checked={f.acceptingBookings} onChange={(v) => setF({ ...f, acceptingBookings: v })} />
-          {(['showCity', 'showGender', 'showAudience', 'showStoryViews', 'showLanguages'] as const).map((k) => (
+          {(['showCity', 'showGender', 'showAudience', 'showStoryViews', 'showTopContent', 'showLanguages'] as const).map((k) => (
             <Switch key={k} label={t(`influencer.profile.${k}`)} checked={f.visibility[k]} onChange={(v) => setF({ ...f, visibility: { ...f.visibility, [k]: v } })} />
           ))}
         </CardBody>

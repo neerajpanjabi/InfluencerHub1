@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Nightly logical backup of the InfluenceHub database.
+# Nightly logical backup of the COLLABO database.
 # Requires: DATABASE_URL, BACKUP_BUCKET (s3://...), AGE_RECIPIENT (public key) — run from a secured job runner.
 set -euo pipefail
 ts=$(date -u +%Y%m%dT%H%M%SZ)

@@ -67,6 +67,7 @@ export async function seedDemoData(prisma: PrismaClient) {
   if (process.env.APP_ENV === 'production') throw new Error('Demo data is not allowed in production');
   if (await prisma.influencerProfile.findUnique({ where: { slug: CREATORS[0].slug } })) {
     console.log('✔ Demo data already present');
+    await ensureDemoPosts(prisma);
     return;
   }
   const passwordHash = await argon2.hash(DEMO_PASSWORD, { type: argon2.argon2id });
@@ -291,4 +292,52 @@ export async function seedDemoData(prisma: PrismaClient) {
     });
   }
   console.log(`✔ Demo data: ${businesses.length} businesses, ${CREATORS.length} creators (sandbox metrics). Password: ${DEMO_PASSWORD}`);
+}
+
+
+/**
+ * Sample posts for demo creators so the "Top-performing content" section has something to show.
+ * Deterministic, derived from each demo account's own average views, stored with source SANDBOX
+ * (shown as sandbox data) and without permalinks, so nothing links to a real post.
+ * Idempotent: only fills accounts that have no posts yet, which also upgrades older demo databases.
+ */
+export async function ensureDemoPosts(prisma: PrismaClient) {
+  const accounts = await prisma.socialAccount.findMany({
+    where: { isSandbox: true, providerAccountId: { startsWith: 'sandbox-' }, influencer: { user: { email: { endsWith: '@demo.influencehub.local' } } }, posts: { none: {} } },
+    select: { id: true, platform: true, providerAccountId: true },
+  });
+  let created = 0;
+  for (const acc of accounts) {
+    const avg = await prisma.socialMetricSnapshot.findFirst({
+      where: { socialAccountId: acc.id, metricType: { in: ['AVG_REEL_VIEWS', 'AVG_VIDEO_VIEWS'] } },
+      orderBy: { collectedAt: 'desc' },
+    });
+    if (!avg) continue;
+    const base = Number(avg.value);
+    const h = [...acc.providerAccountId].reduce((x, ch) => (x * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    const r = (i: number) => (((h >>> (i % 24)) ^ (i * 2654435761)) >>> 0) % 1000 / 1000;
+    const now = Date.now();
+    const rows = Array.from({ length: 12 }, (_, i) => {
+      // Mostly near the average, with one or two breakout posts, like a real feed.
+      const factor = i === 3 ? 3.4 + r(i) : i === 8 ? 2.1 + r(i) : 0.45 + r(i) * 0.9;
+      const views = Math.round(base * factor);
+      return {
+        socialAccountId: acc.id,
+        providerMediaId: `demo-${acc.providerAccountId}-${i}`,
+        mediaType: acc.platform === 'INSTAGRAM' ? 'REEL' : 'TIKTOK_VIDEO',
+        caption: `Demo ${acc.platform === 'INSTAGRAM' ? 'reel' : 'video'} ${i + 1} (sample data)`,
+        publishedAt: new Date(now - (i * 4 + 1) * 86_400_000),
+        views,
+        likes: Math.round(views * (0.03 + r(i + 3) * 0.04)),
+        comments: Math.round(views * (0.002 + r(i + 5) * 0.003)),
+        shares: Math.round(views * (0.001 + r(i + 7) * 0.003)),
+        reach: Math.round(views * 0.8),
+        source: 'SANDBOX' as const,
+        fetchedAt: new Date(now),
+      };
+    });
+    await prisma.socialMediaPost.createMany({ data: rows, skipDuplicates: true });
+    created += rows.length;
+  }
+  if (created) console.log(`✔ Demo posts added: ${created}`);
 }
