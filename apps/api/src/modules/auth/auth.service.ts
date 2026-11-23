@@ -167,9 +167,9 @@ export class AuthService {
     }
 
     let tfaPassed = false;
-    // Local testing only: with ADMIN_2FA_REQUIRED=false an admin without 2FA gets a full session.
-    if (user.type === 'ADMIN' && !user.twoFactorEnabled && !env().ADMIN_2FA_REQUIRED) tfaPassed = true;
-    if (user.type === 'ADMIN' && user.twoFactorEnabled) {
+    // Local testing only: with ADMIN_2FA_REQUIRED=false admins sign in with email and password alone.
+    if (user.type === 'ADMIN' && !env().ADMIN_2FA_REQUIRED) tfaPassed = true;
+    else if (user.type === 'ADMIN' && user.twoFactorEnabled) {
       if (!totp) throw new UnauthorizedException({ code: 'TOTP_REQUIRED' });
       if (!this.verifyTotp(user, totp)) throw new UnauthorizedException({ code: 'TOTP_INVALID' });
       tfaPassed = true;

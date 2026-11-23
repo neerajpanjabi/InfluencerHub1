@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ShieldCheck } from 'lucide-react';
 import { useRouter } from '@/i18n/routing';
 import { api, ApiError } from '@/lib/api';
@@ -66,6 +66,13 @@ function TwoFactorSetup() {
 function AdminLogin() {
   const setup = useSearchParams().get('setup');
   const { data: me } = useMe();
+  const router = useRouter();
+  const providers = useQuery({ queryKey: ['providers'], queryFn: () => api('/auth/providers') });
+  const tfaOff = providers.data?.adminTwoFactorRequired === false;
+  // Already fully signed in (or 2FA switched off and signed in): go to the console.
+  useEffect(() => {
+    if (me?.type === 'ADMIN' && me.twoFactorPassed) router.replace('/admin');
+  }, [me, router]);
   return (
     <div className="flex min-h-screen items-center justify-center bg-navy-sheen px-4">
       <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-lift">
@@ -73,7 +80,7 @@ function AdminLogin() {
           <Logo />
           <span className="eyebrow">Admin</span>
         </div>
-        {setup && me?.type === 'ADMIN' && !me.twoFactorEnabled ? <TwoFactorSetup /> : <LoginForm admin />}
+        {setup && !tfaOff && me?.type === 'ADMIN' && !me.twoFactorEnabled ? <TwoFactorSetup /> : <LoginForm admin />}
       </div>
     </div>
   );

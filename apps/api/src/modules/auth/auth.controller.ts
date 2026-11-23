@@ -43,7 +43,7 @@ export class AuthController {
   async login(@Body(zbody(loginSchema)) dto: z.infer<typeof loginSchema>, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const { user, tfaPassed } = await this.auth.login(dto.email, dto.password, dto.totp, meta(req), dto.as);
     await this.auth.createSession(user, res, meta(req), tfaPassed);
-    return { ...(await this.auth.me(user.id)), requiresTwoFactorSetup: user.type === 'ADMIN' && !user.twoFactorEnabled && env().ADMIN_2FA_REQUIRED };
+    return { ...(await this.auth.me(user.id)), twoFactorPassed: tfaPassed, requiresTwoFactorSetup: user.type === 'ADMIN' && !user.twoFactorEnabled && env().ADMIN_2FA_REQUIRED };
   }
 
   @Public()
@@ -143,6 +143,7 @@ export class AuthController {
   @Get('providers')
   providers() {
     return {
+      adminTwoFactorRequired: env().ADMIN_2FA_REQUIRED,
       google: this.auth.googleConfigured(),
       instagram: !!(env().INSTAGRAM_APP_ID && env().INSTAGRAM_APP_SECRET),
       tiktok: !!(env().TIKTOK_CLIENT_KEY && env().TIKTOK_CLIENT_SECRET),
