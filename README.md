@@ -31,6 +31,13 @@ Demo accounts (sandbox data only): businesses `clinic@demo.influencehub.local`, 
 
 Sandbox providers simulate Instagram/TikTok OAuth and a hosted payment page so every flow works end-to-end locally. **They are labelled in the UI and are refused when `APP_ENV=production`.**
 
+### Starting it again later
+From the project folder, with Docker Desktop open:
+```
+pnpm start:local
+```
+It checks Docker, the database and the ports, applies any database updates, and starts the API and website together. Press Ctrl+C to stop.
+
 ## Tests
 ```bash
 pnpm --filter @influencehub/shared test          # 55 domain unit tests
